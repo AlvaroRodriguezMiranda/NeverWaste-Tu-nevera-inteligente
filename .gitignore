@@ -1,0 +1,33 @@
+﻿# Gradle y archivos generados
+.gradle/
+.kotlin/
+**/build/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.hprof
+
+# Configuracion local del SDK y firmas privadas
+local.properties
+keystore.properties
+*.jks
+*.keystore
+
+# Android Studio: estado local (se conserva la configuracion compartida)
+*.iml
+/.idea/caches/
+/.idea/libraries/
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+/.idea/deploymentTargetDropDown.xml
+/.idea/shelf/
+/captures/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini
