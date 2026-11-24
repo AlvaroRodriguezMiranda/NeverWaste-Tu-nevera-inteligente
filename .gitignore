@@ -1,5 +1,6 @@
 ﻿# Gradle y archivos generados
 .gradle/
+.gradle-user-home/
 .kotlin/
 **/build/
 .externalNativeBuild/
@@ -11,6 +12,7 @@
 
 # Configuracion local del SDK y firmas privadas
 local.properties
+google-services.json
 keystore.properties
 *.jks
 *.keystore
@@ -24,6 +26,7 @@ keystore.properties
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
 /.idea/deploymentTargetDropDown.xml
+/.idea/deploymentTargetSelector.xml
 /.idea/shelf/
 /captures/
 
@@ -31,3 +34,14 @@ keystore.properties
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Logs, temporales y variables privadas
+*.log
+*.tmp
+*.swp
+*~
+.env
+.env.*
+!.env.example
+*.p12
+*.pfx

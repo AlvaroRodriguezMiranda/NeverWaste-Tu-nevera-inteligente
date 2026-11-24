@@ -1,3 +1,28 @@
 <resources>
     <string name="app_name">FridgeManager</string>
+    <string name="fridge_title">Mi nevera</string>
+    <plurals name="fridge_food_count">
+        <item quantity="one">%d alimento</item>
+        <item quantity="other">%d alimentos</item>
+    </plurals>
+    <string name="fridge_sample_data">Datos de ejemplo temporales</string>
+    <string name="food_expiration_date">Caducidad: %1$s</string>
+    <string name="expiration_expired">Caducado</string>
+    <string name="expiration_today">Caduca hoy</string>
+    <string name="expiration_soon">Caduca en 1–3 días</string>
+    <string name="expiration_fresh">Quedan más de 3 días</string>
+    <string name="fridge_empty_title">Tu nevera está vacía</string>
+    <string name="fridge_empty_body">Aquí verás tus alimentos y sus fechas de caducidad.</string>
+    <string name="fridge_loading">Cargando alimentos…</string>
+    <string name="fridge_firebase_missing">Firebase está pendiente de configurar.</string>
+    <string name="fridge_load_error">No se pudieron cargar los alimentos. Comprueba la conexión y vuelve a abrir la aplicación.</string>
+    <string name="add_food">Añadir alimento</string>
+    <string name="food_name">Nombre</string>
+    <string name="food_category">Categoría</string>
+    <string name="food_quantity">Cantidad</string>
+    <string name="choose_expiration_date">Elegir fecha de caducidad</string>
+    <string name="food_save">Guardar</string>
+    <string name="food_saving">Guardando…</string>
+    <string name="food_cancel">Cancelar</string>
+    <string name="food_save_error">No se pudo guardar el alimento. Puedes volver a intentarlo.</string>
 </resources>

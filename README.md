@@ -1,0 +1,95 @@
+# NeverWaste — Tu nevera inteligente
+
+Una aplicación Android en desarrollo para organizar alimentos, controlar su caducidad y reducir el desperdicio alimentario.
+
+> **Estado actual.** «Mi nevera» consulta el inventario de la cuenta anónima cuando Firebase está configurado. El proyecto local y el identificador de aplicación siguen siendo `FridgeManager` y `com.example.fridgemanager`.
+
+## Propósito
+
+Olvidar qué alimentos tenemos y cuándo caducan provoca compras duplicadas y desperdicio. NeverWaste pretende ofrecer un inventario local sencillo y una lista de la compra, con una interfaz clara.
+
+Es un proyecto académico: buscamos un producto funcional, atractivo y fácil de explicar. Priorizamos Kotlin legible, cambios pequeños y una arquitectura mínima suficiente.
+
+## Funcionalidades
+
+| Disponible en el código | Previsto para el MVP |
+| --- | --- |
+| «Mi nevera» con formulario de alta, lectura desde Firestore, recuento y caducidades | Edición y eliminación |
+| Tema Material 3 claro/oscuro y colores dinámicos en Android 12+ | Cantidades, categorías y fechas de caducidad |
+| Sesión anónima y reglas de acceso por usuario | Registro de usuario y listas de la compra en Firestore |
+| Pruebas unitarias de caducidad y vistas previas con y sin productos | Verificación de la integración con un proyecto Firebase configurado |
+
+Los alimentos de ejemplo se usan solo en las vistas previas. El botón «+» abre el formulario cuando la nevera está conectada. Tras confirmar el guardado, la lista se consulta de nuevo. Las tareas pendientes están en el [alcance](docs/PROJECT_SCOPE.md) y el [roadmap](docs/ROADMAP.md).
+
+Para usar la nube, registra la app en Firebase Console, habilita el acceso anónimo, crea la base de datos, publica las reglas y coloca el JSON de configuración en `app/google-services.json`. El proyecto compila sin ese archivo y la pantalla muestra que Firebase está pendiente de configurar. Consulta los [pasos de configuración](docs/DEVELOPMENT.md#configurar-firebase).
+
+## Tecnologías y configuración declaradas
+
+| Elemento | Configuración del repositorio |
+| --- | --- |
+| Lenguaje e interfaz | Kotlin, Jetpack Compose, Material 3 |
+| Android Gradle Plugin | 9.4.1 |
+| Plugin del compilador Compose | 2.2.10, alias `kotlin` en el catálogo |
+| Compose BOM | 2026.02.01 |
+| Firebase BoM y plugin Google Services | 34.16.0 y 4.6.0 |
+| Gradle Wrapper | 9.6.0, con SHA-256 fijado |
+| Android | minSdk 24; compileSdk y targetSdk 37 |
+| JVM | Daemon configurado para JDK 25; compatibilidad Java del módulo 11 |
+| Pruebas | JUnit 4.13.2, AndroidX Test, Espresso y soporte de tests Compose |
+
+AGP aporta el soporte Kotlin integrado. El número 2.2.10 del catálogo corresponde al plugin Compose.
+
+## Abrir y ejecutar
+
+1. Clona el repositorio o abre la copia local `FridgeManager` en Android Studio.
+2. Usa una instalación de Android Studio compatible con la configuración Gradle declarada. La configuración del IDE del repositorio referencia `jbr-25`.
+3. Comprueba que dispones de JDK 25 para el daemon y Android SDK Platform 37. Instala componentes faltantes mediante SDK Manager si decides hacerlo; esta preparación no instala herramientas.
+4. Sincroniza Gradle. La primera sincronización necesita acceso a los repositorios y las distribuciones declaradas.
+5. Configura el SDK local desde Android Studio; `local.properties` pertenece a cada equipo y está ignorado por Git.
+6. Selecciona `app`, un emulador o dispositivo Android API 24 o superior y pulsa **Run**.
+
+Desde PowerShell, en la raíz:
+
+```powershell
+.\gradlew.bat :app:assembleDebug
+.\gradlew.bat :app:testDebugUnitTest :app:lintDebug
+# Requiere emulador o dispositivo conectado:
+.\gradlew.bat :app:connectedDebugAndroidTest
+```
+
+Consulta la [guía de desarrollo](docs/DEVELOPMENT.md) para ejecutar las comprobaciones.
+
+## Mapa del proyecto
+
+```text
+app/
+  build.gradle.kts          Configuración del único módulo Android
+  src/main/
+    AndroidManifest.xml    Aplicación y Activity de entrada
+    java/com/example/fridgemanager/
+      MainActivity.kt      Activity e inicio de la consulta
+      data/                Firebase: sesión anónima, guardado y lectura
+      food/                Modelo, validación y regla de caducidad
+      ui/fridge/           Pantalla, formulario y ViewModel
+      ui/theme/            Colores, tema y tipografía Compose
+    res/                   Textos, iconos, tema XML y reglas de backup
+    keepRules/             Reglas R8 de plantilla
+  src/test/                Prueba de ejemplo y pruebas de alimentos en food/
+  src/androidTest/         Test instrumentado de ejemplo
+gradle/                    Catálogo, daemon JVM y Wrapper
+firestore.rules            Acceso a los alimentos por UID
+docs/                      Documentación técnica y académica
+AGENTS.md                  Instrucciones de trabajo para Codex
+```
+
+El ViewModel recibe los resultados de Firebase y expone datos Kotlin a la pantalla. Los detalles del recorrido y el esquema están en la [arquitectura](docs/ARCHITECTURE.md).
+
+## Documentación y colaboración
+
+- [Desarrollo, comprobaciones y tareas con Codex](docs/DEVELOPMENT.md)
+- [Explicación del código para la defensa](docs/CODE_EXPLANATION.md)
+- [Decisiones técnicas](docs/DECISIONS.md)
+- [Guía visual propuesta](docs/DESIGN.md)
+- [Auditoría y limitaciones verificadas](docs/AUDIT.md)
+
+No se incluyen capturas porque no existen capturas del producto en el repositorio. No se realizan commits ni publicaciones automáticamente.
