@@ -26,6 +26,7 @@ Estados: **pendiente** = sin implementar; **en curso** = trabajo iniciado sin ac
 | 4 | Pendiente | Guardar la lista de la compra en Cloud Firestore | Recuperación tras reinicio y aislamiento por cuenta |
 | 5 | Pendiente | Accesibilidad, tema y estados de error | Tamaño de fuente, contraste, TalkBack y modo oscuro |
 | 5 | Pendiente | Demostración del MVP y defensa | Flujo completo, tests de negocio y explicación actualizada |
-| Posterior | Pendiente, opcional | Estadísticas, historial y notificaciones | Priorizar solo después del MVP; acordar alcance por separado |
+| 5 | Completado | Barra inferior y estadísticas del inventario | `InventoryNavigationTest` comprueba el inicio, el regreso y el estado vacío en API 37. `InventoryStatisticsTest` cubre recuentos, umbrales y categorías. |
+| Posterior | Pendiente, opcional | Historial de consumo y desperdicio, notificaciones | Registrar descartes antes de calcular desperdicio real o tendencias. |
 
 Cada fila funcional debe poder entregarse como un cambio independiente. No iniciar todas las fases a la vez. Las tareas opcionales no son compromisos del MVP.

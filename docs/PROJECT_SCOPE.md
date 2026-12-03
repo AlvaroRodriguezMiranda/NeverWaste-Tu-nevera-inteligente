@@ -20,9 +20,13 @@ NeverWaste ayuda a saber qué alimentos hay disponibles, cuáles conviene consum
 
 «Mi nevera» ordena por fecha de caducidad, de la más antigua a la más lejana. Destaca en rojo los alimentos caducados o que caducan hoy, en naranja los que caducan en 1–3 días, en amarillo los de 4–10 días y en verde los de 11 días o más. El filtro «Caducan pronto» muestra los que caducan entre hoy y dentro de 10 días, ambos incluidos. Queda por acordar cómo validará el formulario los campos, las cantidades, las categorías y las fechas pasadas.
 
+## Estadísticas del inventario
+
+La barra inferior alterna entre «Mi nevera» y «Estadísticas». Las gráficas cuentan los alimentos de la cuenta: caducados, con caducidad entre hoy y 10 días, con más de 10 días y por categoría. El historial de consumo y descartes queda pendiente.
+
 ## Opciones posteriores al MVP
 
-Estadísticas, historial de productos consumidos/desperdiciados, notificaciones y mejoras de experiencia. Solo abordarlas tras validar el MVP y su defensa.
+Historial de productos consumidos o desperdiciados, notificaciones y mejoras de experiencia.
 
 ## Fuera del alcance actual
 

@@ -5,11 +5,16 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.exceptions.ClearCredentialException
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import com.example.fridgemanager.ui.InventoryNavigation
 import com.example.fridgemanager.ui.auth.AuthScreen
 import com.example.fridgemanager.ui.auth.AuthViewModel
 import com.example.fridgemanager.ui.fridge.AddFoodDialog
@@ -23,11 +28,11 @@ import java.util.Calendar
 class MainActivity : ComponentActivity() {
     private val fridge by lazy { ViewModelProvider(this)[FridgeViewModel::class.java] }
     private var auth: AuthViewModel? = null
+    private var today by mutableStateOf(Calendar.getInstance())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val today = Calendar.getInstance()
         val account = FirebaseApp.initializeApp(applicationContext)?.let {
             ViewModelProvider(this)[AuthViewModel::class.java]
         }
@@ -49,8 +54,8 @@ class MainActivity : ComponentActivity() {
                         uid == null -> AuthScreen(account, hasGuest = session?.isAnonymous == true)
                         fridge.accountUid != uid ->
                             FridgeScreen(emptyList(), today, statusMessage = R.string.fridge_loading)
-                        else -> {
-                            FridgeScreen(
+                        else -> key(uid) {
+                            InventoryNavigation(
                                 fridge.foods,
                                 today,
                                 statusMessage = fridge.statusMessage,
@@ -73,6 +78,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        today = Calendar.getInstance()
         val uid = auth?.session?.takeUnless { it.isAnonymous }?.uid
         if (uid != null && fridge.accountUid == uid) fridge.load()
     }
