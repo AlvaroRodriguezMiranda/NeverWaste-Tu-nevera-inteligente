@@ -32,22 +32,3 @@ internal fun Calendar.toUtcDate(): Date {
         set(year, month, day)
     }.time
 }
-
-internal enum class ExpirationStatus { EXPIRED, TODAY, SOON, FRESH }
-
-internal fun expirationStatus(expirationDate: Calendar, today: Calendar): ExpirationStatus {
-    val expiration = expirationDate.dayKey()
-    val currentDay = today.dayKey()
-    val limit = (today.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, 3) }
-
-    return when {
-        expiration < currentDay -> ExpirationStatus.EXPIRED
-        expiration == currentDay -> ExpirationStatus.TODAY
-        expiration <= limit.dayKey() -> ExpirationStatus.SOON
-        else -> ExpirationStatus.FRESH
-    }
-}
-
-// Ordena fechas de calendario ignorando la hora del día.
-private fun Calendar.dayKey(): Int =
-    get(Calendar.YEAR) * 10_000 + (get(Calendar.MONTH) + 1) * 100 + get(Calendar.DAY_OF_MONTH)

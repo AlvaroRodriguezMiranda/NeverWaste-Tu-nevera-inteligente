@@ -38,3 +38,11 @@ Registro ligero. Añadir entradas solo cuando cambien estructura, dependencias o
 **Motivo.** Esto permite identificar al propietario del inventario antes de implementar un formulario de registro. Si se borra la sesión de la app o se cambia de dispositivo, la cuenta anónima por sí sola no permite recuperar el mismo UID.
 
 **Consecuencia.** El código de Android y las reglas quedan en el repositorio. El JSON y la activación de servicios se gestionan por entorno. Los ejemplos quedan en Preview y la interfaz solicita los datos a Firestore al abrirse.
+
+## D06 — Inventarios asociados a cuentas recuperables
+
+**Decisión.** Pedir una cuenta con correo y contraseña o Google antes de mostrar la nevera. Firebase envía el correo de recuperación y Credential Manager obtiene el token para Google.
+
+**Motivo.** Cada usuario puede volver a su inventario al cambiar de móvil. El UID sigue siendo el propietario de los datos en Firestore.
+
+**Consecuencia.** Se deja de crear sesiones anónimas para instalaciones nuevas. Las instalaciones anteriores pueden conservar el UID al vincular su sesión a credenciales nuevas. El cambio entre cuentas requiere vaciar el estado de interfaz de la sesión anterior.

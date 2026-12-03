@@ -2,7 +2,7 @@
 
 Una aplicación Android en desarrollo para organizar alimentos, controlar su caducidad y reducir el desperdicio alimentario.
 
-> **Estado actual.** «Mi nevera» consulta el inventario de la cuenta anónima cuando Firebase está configurado. El proyecto local y el identificador de aplicación siguen siendo `FridgeManager` y `com.example.fridgemanager`.
+> **Estado actual.** «Mi nevera» consulta el inventario de cada cuenta cuando Firebase está configurado. El proyecto local y el identificador de aplicación siguen siendo `FridgeManager` y `com.example.fridgemanager`.
 
 ## Propósito
 
@@ -14,14 +14,14 @@ Es un proyecto académico: buscamos un producto funcional, atractivo y fácil de
 
 | Disponible en el código | Previsto para el MVP |
 | --- | --- |
-| «Mi nevera» con formulario de alta, lectura desde Firestore, recuento y caducidades | Edición y eliminación |
-| Tema Material 3 claro/oscuro y colores dinámicos en Android 12+ | Cantidades, categorías y fechas de caducidad |
-| Sesión anónima y reglas de acceso por usuario | Registro de usuario y listas de la compra en Firestore |
+| «Mi nevera» con alta, lectura desde Firestore, orden por caducidad y filtro «Caducan pronto» | Edición y eliminación |
+| Tema Material 3 verde en modo claro y oscuro | Edición de cantidades, categorías y fechas de caducidad |
+| Registro con correo y contraseña, acceso con Google, recuperación y cierre de sesión | Listas de la compra en Firestore |
 | Pruebas unitarias de caducidad y vistas previas con y sin productos | Verificación de la integración con un proyecto Firebase configurado |
 
-Los alimentos de ejemplo se usan solo en las vistas previas. El botón «+» abre el formulario cuando la nevera está conectada. Tras confirmar el guardado, la lista se consulta de nuevo. Las tareas pendientes están en el [alcance](docs/PROJECT_SCOPE.md) y el [roadmap](docs/ROADMAP.md).
+Los alimentos de ejemplo se usan solo en las vistas previas. El botón «+» abre el formulario cuando la nevera está conectada. El alimento se incorpora a la lista cuando Firestore confirma el guardado. Las tareas pendientes están en el [alcance](docs/PROJECT_SCOPE.md) y el [roadmap](docs/ROADMAP.md).
 
-Para usar la nube, registra la app en Firebase Console, habilita el acceso anónimo, crea la base de datos, publica las reglas y coloca el JSON de configuración en `app/google-services.json`. El proyecto compila sin ese archivo y la pantalla muestra que Firebase está pendiente de configurar. Consulta los [pasos de configuración](docs/DEVELOPMENT.md#configurar-firebase).
+Para usar la nube, registra la app en Firebase Console, habilita **Correo electrónico/contraseña** y **Google**, configura Firestore y coloca el JSON actualizado en `app/google-services.json`. Las neveras anónimas existentes pueden vincularse a una cuenta nueva desde el formulario de registro. Consulta los [pasos de configuración](docs/DEVELOPMENT.md#configurar-firebase).
 
 ## Tecnologías y configuración declaradas
 
@@ -68,9 +68,10 @@ app/
     AndroidManifest.xml    Aplicación y Activity de entrada
     java/com/example/fridgemanager/
       MainActivity.kt      Activity e inicio de la consulta
-      data/                Firebase: sesión anónima, guardado y lectura
-      food/                Modelo, validación y regla de caducidad
-      ui/fridge/           Pantalla, formulario y ViewModel
+      data/                Acceso a cuentas de Firebase y alimentos de Firestore
+      food/                Modelo y validación en Food.kt, caducidades en Expiration.kt
+      ui/fridge/           Pantalla, tarjetas, formulario y ViewModel
+      ui/auth/             Acceso, registro y recuperación de cuenta
       ui/theme/            Colores, tema y tipografía Compose
     res/                   Textos, iconos, tema XML y reglas de backup
     keepRules/             Reglas R8 de plantilla

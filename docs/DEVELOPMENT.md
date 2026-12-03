@@ -36,11 +36,12 @@ $env:GRADLE_USER_HOME = Join-Path $PWD '.gradle-user-home'
 
 1. Abre Firebase Console y crea o selecciona el proyecto del equipo. En **Configuración del proyecto → Tus apps**, registra una app Android con el identificador exacto `com.example.fridgemanager`. Descarga el `google-services.json` de esa app. [Guía oficial de configuración Android](https://firebase.google.com/docs/android/setup)
 2. Copia el archivo en `FridgeManager/app/google-services.json` y sincroniza Gradle. Git ignora ese archivo. Al detectarlo, el módulo aplica Google Services y genera los recursos que identifican el proyecto. Sin el archivo, «Mi nevera» muestra un mensaje de configuración pendiente.
-3. En **Authentication → Método de inicio de sesión**, habilita **Anónimo**. Al arrancar con Firebase configurado, la app reutiliza la sesión del SDK o crea un usuario anónimo. [Guía de autenticación anónima](https://firebase.google.com/docs/auth/android/anonymous-auth)
+3. En **Authentication → Método de inicio de sesión**, habilita **Correo electrónico/contraseña**. Ese proveedor permite el registro, el acceso y el correo de recuperación. [Guía oficial de cuentas con contraseña](https://firebase.google.com/docs/auth/android/password-auth)
 4. En **Firestore Database**, crea la base **(default)** de Cloud Firestore en modo producción. En la pestaña **Reglas**, publica el contenido de [firestore.rules](../firestore.rules). Si el proyecto ya contiene reglas de otras colecciones, integra el bloque de alimentos y revisa permisos más amplios que puedan coincidir con la misma ruta. [Guía de reglas de Firestore](https://firebase.google.com/docs/firestore/security/get-started)
-5. Ejecuta la app con red. Comprueba que la cuenta aparece en **Authentication → Usuarios**, que conserva el mismo UID al volver a abrir la app y que «Mi nevera» carga. Usa **Rules Playground** para comprobar que el propietario puede leer un documento y que un UID distinto o una solicitud sin sesión se rechazan.
+5. Para Google, ejecuta `.gradlew.bat :app:signingReport` y añade la huella **SHA-1** de la variante que vas a instalar en **Configuración del proyecto → Tus apps → NeverWaste para Android**. Habilita **Google** en Authentication, selecciona el correo de asistencia si la consola lo solicita y descarga el `google-services.json` actualizado. Sustituye el de `app/` y vuelve a instalar la app. Usa un dispositivo o un emulador con Google Play para probar el selector. [Configuración oficial de Google en Android](https://firebase.google.com/docs/auth/android/google-signin)
+6. Prueba crear una cuenta, cerrar sesión, iniciar de nuevo y solicitar la recuperación con un correo propio. Verifica que Google abre el selector y que dos cuentas ven inventarios distintos. Si actualizas una instalación con alimentos anónimos, usa «Crear cuenta» para vincularla y comprobar que conserva su UID.
 
-Los ejemplos se renderizan en Preview. Para verificar el alta con Firebase configurado, abre «+», completa el nombre, la categoría, la cantidad y la fecha, y pulsa «Guardar». Comprueba que el alimento aparece tras la recarga y que existe un documento con el UID correspondiente en la [ruta de Firestore](ARCHITECTURE.md#documentos-de-alimentos).
+Los ejemplos se renderizan en Preview. Para verificar el alta con Firebase configurado, abre «+», completa el nombre, la categoría, la cantidad y la fecha, y pulsa «Guardar». Comprueba que el alimento aparece al cerrarse el formulario, sigue presente después de volver a abrir la app y tiene un documento bajo el UID correspondiente en la [ruta de Firestore](ARCHITECTURE.md#documentos-de-alimentos).
 
 ## Pruebas y evidencias
 
@@ -60,6 +61,8 @@ Informes tras tareas correctas: tests JVM en `app/build/reports/tests/testDebugU
 `ExpirationStatusTest` comprueba los límites de caducidad, el cambio de año, el día bisiesto y la conservación del día al convertir la fecha a UTC. Los tests de plantilla verifican una suma y el nombre del paquete. Las vistas previas de Compose permiten inspeccionar la lista y el estado vacío.
 
 `FoodFormTest` comprueba que el alta exige todos los campos y una fecha, y que limpia espacios al preparar el alimento.
+
+`FridgeViewModelTest` prueba en Android las respuestas simuladas de guardado. Cubre la confirmación, las pulsaciones repetidas, el error y el reintento. La escritura real se verifica en Firebase.
 
 En la integración inicial pasaron la compilación debug, cuatro pruebas unitarias, Lint y la prueba instrumentada de plantilla en API 37. En ese emulador se comprobó que la pantalla sin JSON muestra el aviso de configuración pendiente y arranca sin alimentos de ejemplo. Las operaciones y las reglas de Firebase requieren un proyecto configurado para su validación.
 

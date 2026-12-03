@@ -1,11 +1,12 @@
-# Guía visual propuesta
+# Guía visual
 
-Esta guía orienta futuras pantallas; no se ha aplicado un rediseño. La paleta actual es la morada de plantilla, con colores dinámicos en Android 12+.
+«Mi nevera» usa un encabezado verde bosque, superficies claras u oscuras según el sistema y tarjetas con bordes suaves. El encabezado reúne el título, el recuento y la acción «Cerrar sesión», que se muestra con texto e icono cuando hay una sesión activa.
 
-- **Identidad:** alimentación y sostenibilidad; proponer verde como acento y superficies neutras. Validar contraste en claro/oscuro antes de fijar colores. Decidir explícitamente cómo convivirá la marca con los colores dinámicos.
+- **Identidad.** Paleta verde propia de NeverWaste en ambos modos. El tema Material 3 mantiene los colores de la app al cambiar el fondo de pantalla del móvil.
+- **Acceso.** La pantalla destaca el título del formulario y separa el acceso con correo del botón blanco con la G oficial de Google. [Guía de marca de Google](https://developers.google.com/identity/branding-guidelines)
 - **Navegación:** inventario y compra como destinos fáciles de reconocer; mantener visible la acción de añadir. Introducir navegación solo cuando existan varias pantallas.
 - **Inventario:** nombre como información principal; cantidad, categoría y fecha legibles. Estado vacío con explicación y acción «Añadir alimento».
-- **Caducidades:** «Mi nevera» usa etiquetas de texto y fondos rojo, amarillo y verde según la regla documentada en [alcance](PROJECT_SCOPE.md).
+- **Caducidades.** «Mi nevera» ordena por fecha y distingue los estados mediante texto y color. El filtro «Caducan pronto» muestra las caducidades desde hoy hasta dentro de 10 días. Consulta la [regla de caducidad](PROJECT_SCOPE.md).
 - **Formularios:** pocos campos, etiquetas permanentes, cantidades con unidad clara, selector de fecha y errores junto al campo. Conservar entradas al corregir un error y evitar borrados accidentales.
 - **Accesibilidad:** usar componentes Material 3, objetivos táctiles de al menos 48 dp, texto escalable y descripciones para iconos con acción. Probar TalkBack, fuente grande y contraste; no comunicar nada solo mediante color.
 - **Móvil:** respetar insets y teclado, permitir desplazamiento cuando haga falta y comprobar pantallas pequeñas, orientación y modo oscuro. Centralizar textos visibles en recursos al crear funcionalidades.

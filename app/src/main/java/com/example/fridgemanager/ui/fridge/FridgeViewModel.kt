@@ -8,8 +8,12 @@ import androidx.lifecycle.ViewModel
 import com.example.fridgemanager.R
 import com.example.fridgemanager.data.FirebaseFoodStore
 import com.example.fridgemanager.food.Food
+import com.google.android.gms.tasks.Task
 
-internal class FridgeViewModel : ViewModel() {
+internal class FridgeViewModel(
+    private val loadFoods: () -> Task<List<Food>> = FirebaseFoodStore::loadFoods,
+    private val saveFood: (Food) -> Task<String> = FirebaseFoodStore::saveFood
+) : ViewModel() {
     var foods by mutableStateOf(emptyList<Food>())
         private set
     var statusMessage by mutableStateOf<Int?>(R.string.fridge_loading)
@@ -20,17 +24,31 @@ internal class FridgeViewModel : ViewModel() {
         private set
     var saveError by mutableStateOf(false)
         private set
+    var accountUid by mutableStateOf<String?>(null)
+        private set
     private var isLoading = false
+    // Las respuestas de una sesión anterior pueden llegar después de cambiar de cuenta.
+    private var sessionVersion = 0
 
-    fun configurationMissing() {
-        statusMessage = R.string.fridge_firebase_missing
+    fun selectAccount(uid: String?) {
+        if (accountUid == uid) return
+        sessionVersion++
+        foods = emptyList()
+        statusMessage = R.string.fridge_loading
+        formOpen = false
+        isSaving = false
+        saveError = false
+        isLoading = false
+        accountUid = uid
     }
 
     fun load() {
         if (isLoading || isSaving || formOpen) return
         isLoading = true
         statusMessage = R.string.fridge_loading
-        FirebaseFoodStore.loadFoods().addOnCompleteListener { task ->
+        val version = sessionVersion
+        loadFoods().addOnCompleteListener { task ->
+            if (version != sessionVersion) return@addOnCompleteListener
             isLoading = false
             if (task.isSuccessful) {
                 foods = task.result
@@ -56,11 +74,13 @@ internal class FridgeViewModel : ViewModel() {
         if (!formOpen || isSaving) return
         isSaving = true
         saveError = false
-        FirebaseFoodStore.saveFood(food).addOnCompleteListener { task ->
+        val version = sessionVersion
+        saveFood(food).addOnCompleteListener { task ->
+            if (version != sessionVersion) return@addOnCompleteListener
             isSaving = false
             if (task.isSuccessful) {
+                foods = foods + food.copy(id = task.result)
                 closeForm()
-                load()
             } else {
                 Log.w("FridgeViewModel", "No se pudo guardar el alimento", task.exception)
                 saveError = true

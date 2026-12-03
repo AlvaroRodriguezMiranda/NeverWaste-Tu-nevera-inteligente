@@ -1,36 +1,59 @@
 package com.example.fridgemanager.ui.fridge
 
+import android.content.res.Configuration
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.fridgemanager.R
-import com.example.fridgemanager.food.ExpirationStatus
 import com.example.fridgemanager.food.Food
-import com.example.fridgemanager.food.expirationStatus
+import com.example.fridgemanager.food.foodsByExpiration
+import com.example.fridgemanager.ui.theme.DeepGreen
+import com.example.fridgemanager.ui.theme.ForestGreen
 import com.example.fridgemanager.ui.theme.FridgeManagerTheme
-import java.text.DateFormat
+import com.example.fridgemanager.ui.theme.MintGreen
 import java.util.Calendar
 
 @Composable
@@ -39,20 +62,35 @@ internal fun FridgeScreen(
     today: Calendar,
     showSampleLabel: Boolean = false,
     statusMessage: Int? = null,
-    onAdd: () -> Unit = {}
+    onAdd: () -> Unit = {},
+    onSignOut: (() -> Unit)? = null
 ) {
     val addLabel = stringResource(R.string.add_food)
+    var onlyExpiringSoon by rememberSaveable { mutableStateOf(false) }
+    val visibleFoods = remember(foods, today, onlyExpiringSoon) {
+        foodsByExpiration(foods, today, onlyExpiringSoon)
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
+        contentColor = MaterialTheme.colorScheme.onBackground,
         floatingActionButton = {
             if (statusMessage == null) {
-                FloatingActionButton(
+                ExtendedFloatingActionButton(
                     onClick = onAdd,
-                    modifier = Modifier.semantics { contentDescription = addLabel }
-                ) {
-                    Text("+", style = MaterialTheme.typography.headlineMedium)
-                }
+                    modifier = Modifier.semantics { contentDescription = addLabel },
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    icon = {
+                        Text(
+                            "+",
+                            modifier = Modifier.clearAndSetSemantics {},
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                    },
+                    text = { Text(addLabel, modifier = Modifier.clearAndSetSemantics {}) }
+                )
             }
         }
     ) { padding ->
@@ -62,19 +100,36 @@ internal fun FridgeScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
-                Text(
-                    stringResource(R.string.fridge_title),
-                    style = MaterialTheme.typography.displaySmall
-                )
+                FridgeHeader(foods.size.takeIf { statusMessage == null }, showSampleLabel, onSignOut)
             }
             if (statusMessage != null) {
-                item { Text(stringResource(statusMessage)) }
+                item {
+                    Surface(shape = MaterialTheme.shapes.large) {
+                        Text(stringResource(statusMessage), Modifier.fillMaxWidth().padding(20.dp))
+                    }
+                }
             } else {
-                item { FridgeSummary(foods.size, showSampleLabel) }
                 if (foods.isEmpty()) {
                     item { EmptyFridge() }
                 } else {
-                    items(foods) { food -> FoodCard(food, today) }
+                    item {
+                        FilterChip(
+                            selected = onlyExpiringSoon,
+                            onClick = { onlyExpiringSoon = !onlyExpiringSoon },
+                            label = { Text(stringResource(R.string.fridge_filter_expiring)) }
+                        )
+                    }
+                    if (visibleFoods.isEmpty()) {
+                        item {
+                            Text(
+                                stringResource(R.string.fridge_filter_empty),
+                                modifier = Modifier.padding(vertical = 12.dp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    } else {
+                        items(visibleFoods) { food -> FoodCard(food, today) }
+                    }
                 }
             }
         }
@@ -82,64 +137,85 @@ internal fun FridgeScreen(
 }
 
 @Composable
-private fun FridgeSummary(foodCount: Int, showSampleLabel: Boolean) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-        )
+private fun FridgeHeader(foodCount: Int?, showSampleLabel: Boolean, onSignOut: (() -> Unit)?) {
+    Column(
+        modifier = Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .background(Brush.linearGradient(listOf(ForestGreen, DeepGreen)))
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Column(Modifier.fillMaxWidth().padding(20.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Text(
-                pluralStringResource(R.plurals.fridge_food_count, foodCount, foodCount),
-                style = MaterialTheme.typography.titleLarge
+                stringResource(R.string.fridge_brand),
+                modifier = Modifier.weight(1f),
+                color = MintGreen,
+                style = MaterialTheme.typography.labelLarge
             )
-            if (showSampleLabel) Text(stringResource(R.string.fridge_sample_data))
+            if (onSignOut != null) {
+                SignOutButton(onClick = onSignOut)
+            }
         }
-    }
-}
-
-@Composable
-private fun FoodCard(food: Food, today: Calendar) {
-    val date = DateFormat.getDateInstance(DateFormat.MEDIUM).apply {
-        timeZone = food.expirationDate.timeZone
-    }.format(food.expirationDate.time)
-
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(food.name, style = MaterialTheme.typography.titleLarge)
-            Text(food.quantity)
-            Text(stringResource(R.string.food_expiration_date, date))
-            ExpirationBadge(expirationStatus(food.expirationDate, today))
-        }
-    }
-}
-
-@Composable
-private fun ExpirationBadge(status: ExpirationStatus) {
-    val label = when (status) {
-        ExpirationStatus.EXPIRED -> R.string.expiration_expired
-        ExpirationStatus.TODAY -> R.string.expiration_today
-        ExpirationStatus.SOON -> R.string.expiration_soon
-        ExpirationStatus.FRESH -> R.string.expiration_fresh
-    }
-    val background = when (status) {
-        ExpirationStatus.EXPIRED, ExpirationStatus.TODAY -> Color(0xFFFFDAD6)
-        ExpirationStatus.SOON -> Color(0xFFFFE2A9)
-        ExpirationStatus.FRESH -> Color(0xFFC9EBCF)
-    }
-    Surface(shape = CircleShape, color = background, contentColor = Color(0xFF202520)) {
         Text(
-            stringResource(label),
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-            style = MaterialTheme.typography.labelLarge
+            stringResource(R.string.fridge_title),
+            modifier = Modifier.semantics { heading() },
+            color = Color.White,
+            style = MaterialTheme.typography.displaySmall,
+            fontWeight = FontWeight.Bold
         )
+        if (foodCount != null) {
+            Surface(shape = CircleShape, color = MintGreen, contentColor = DeepGreen) {
+                Text(
+                    pluralStringResource(R.plurals.fridge_food_count, foodCount, foodCount),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+        }
+        if (showSampleLabel) {
+            Text(
+                stringResource(R.string.fridge_sample_data),
+                color = MintGreen,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+    }
+}
+
+@Composable
+private fun SignOutButton(onClick: () -> Unit) {
+    FilledTonalButton(
+        onClick = onClick,
+        colors = ButtonDefaults.filledTonalButtonColors(
+            containerColor = MintGreen.copy(alpha = 0.16f),
+            contentColor = MintGreen
+        ),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_logout),
+            contentDescription = null,
+            modifier = Modifier.size(18.dp)
+        )
+        Spacer(Modifier.size(8.dp))
+        Text(stringResource(R.string.auth_sign_out))
     }
 }
 
 @Composable
 private fun EmptyFridge() {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        )
+    ) {
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.fridge_empty_title), style = MaterialTheme.typography.titleLarge)
             Text(stringResource(R.string.fridge_empty_body))
@@ -148,6 +224,7 @@ private fun EmptyFridge() {
 }
 
 @Preview(showBackground = true)
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun FridgePreview() {
     val today = Calendar.getInstance()
@@ -157,9 +234,10 @@ private fun FridgePreview() {
     val examples = listOf(
         Food("Espinacas", "Verduras", "1 bolsa", dateIn(0)),
         Food("Yogur natural", "Lácteos", "4 unidades", dateIn(2)),
-        Food("Zanahorias", "Verduras", "500 g", dateIn(6))
+        Food("Zanahorias", "Verduras", "500 g", dateIn(6)),
+        Food("Arroz", "Cereales", "1 kg", dateIn(25))
     )
-    FridgeManagerTheme { FridgeScreen(examples, today, showSampleLabel = true) }
+    FridgeManagerTheme { FridgeScreen(examples, today, showSampleLabel = true, onSignOut = {}) }
 }
 
 @Preview(showBackground = true)

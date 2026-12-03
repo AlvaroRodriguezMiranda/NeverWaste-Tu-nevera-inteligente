@@ -5,8 +5,6 @@ import com.example.fridgemanager.food.Food
 import com.example.fridgemanager.food.toUtcDate
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.Tasks
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.DocumentSnapshot.ServerTimestampBehavior
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -15,18 +13,14 @@ import java.util.Calendar
 import java.util.TimeZone
 
 internal object FirebaseFoodStore {
-    private val auth by lazy { FirebaseAuth.getInstance() }
     private val firestore by lazy { FirebaseFirestore.getInstance() }
-    private var signInTask: Task<FirebaseUser>? = null
-
-    @MainThread
-    private fun signedInUser(): Task<FirebaseUser> {
-        auth.currentUser?.let { return Tasks.forResult(it) }
-        signInTask?.takeUnless { it.isComplete }?.let { return it }
-
-        return auth.signInAnonymously().continueWith { task ->
-            checkNotNull(task.result.user)
-        }.also { signInTask = it }
+    private fun signedInUid(): Task<String> {
+        val session = FirebaseAccountStore.session
+        return if (session != null && !session.isAnonymous) {
+            Tasks.forResult(session.uid)
+        } else {
+            Tasks.forException(IllegalStateException("Inicia sesión para acceder a la nevera."))
+        }
     }
 
     @MainThread
@@ -46,14 +40,14 @@ internal object FirebaseFoodStore {
             "expirationDate" to food.expirationDate.toUtcDate(),
             "createdAt" to FieldValue.serverTimestamp()
         )
-        return signedInUser().onSuccessTask { user ->
-            foodsFor(user).add(fields).continueWith { task -> task.result.id }
+        return signedInUid().onSuccessTask { uid ->
+            foodsFor(uid).add(fields).continueWith { task -> task.result.id }
         }
     }
 
     @MainThread
-    fun loadFoods(): Task<List<Food>> = signedInUser().onSuccessTask { user ->
-        foodsFor(user).get(Source.SERVER).continueWith { task ->
+    fun loadFoods(): Task<List<Food>> = signedInUid().onSuccessTask { uid ->
+        foodsFor(uid).get(Source.SERVER).continueWith { task ->
             task.result.documents.map { document ->
                 val expiration = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
                     time = checkNotNull(document.getDate("expirationDate"))
@@ -72,6 +66,6 @@ internal object FirebaseFoodStore {
         }
     }
 
-    private fun foodsFor(user: FirebaseUser) =
-        firestore.collection("users").document(user.uid).collection("foods")
+    private fun foodsFor(uid: String) =
+        firestore.collection("users").document(uid).collection("foods")
 }
