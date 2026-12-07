@@ -3,6 +3,8 @@ package com.example.fridgemanager.ui.fridge
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.fridgemanager.food.Food
+import com.example.fridgemanager.food.FoodOutcome
+import com.example.fridgemanager.food.ShoppingItem
 import com.google.android.gms.tasks.TaskCompletionSource
 import com.google.android.gms.tasks.Tasks
 import org.junit.Assert.assertEquals
@@ -81,6 +83,147 @@ class FridgeViewModelTest {
             assertEquals(listOf(draft.copy(id = "retried-id")), fridge.foods)
             assertFalse(fridge.formOpen)
         }
+    }
+
+    @Test
+    fun updatesOnlySelectedQuantityAfterConfirmationAndAllowsRetry() {
+        val failed = TaskCompletionSource<Unit>()
+        val retry = TaskCompletionSource<Unit>()
+        val food = draft.copy(id = "lettuce", name = "Lechuga")
+        val other = draft.copy(id = "other")
+        var writes = 0
+        val fridge = FridgeViewModel(
+            loadFoods = { Tasks.forResult(listOf(food, other)) },
+            updateFoodQuantity = { id, quantity ->
+                assertEquals(food.id, id)
+                assertEquals("1 unidad", quantity)
+                if (++writes == 1) failed.task else retry.task
+            }
+        )
+
+        onMain { fridge.load() }
+        onMain {
+            fridge.openQuantityEditor(food)
+            fridge.changeQuantity(" ")
+            fridge.changeQuantity(" 1 unidad ")
+            fridge.changeQuantity("1 unidad")
+            assertEquals(1, writes)
+            assertEquals(listOf(food, other), fridge.foods)
+            failed.setException(IllegalStateException("Fallo simulado"))
+        }
+        onMain {
+            assertTrue(fridge.saveError)
+            assertEquals(food, fridge.editingFood)
+            fridge.changeQuantity("1 unidad")
+            retry.setResult(Unit)
+        }
+        onMain {
+            assertEquals(listOf(food.copy(quantity = "1 unidad"), other), fridge.foods)
+            assertEquals(null, fridge.editingFood)
+            assertEquals(2, writes)
+        }
+    }
+
+    @Test
+    fun hidesRetiredFoodsAndCountsOnlyConfirmedDiscards() {
+        val discarded = TaskCompletionSource<Unit>()
+        val lettuce = draft.copy(id = "lettuce", name = "Lechuga")
+        val banana = draft.copy(id = "banana", name = "Plátano")
+        val fridge = FridgeViewModel(
+            loadFoods = {
+                Tasks.forResult(listOf(
+                    lettuce, banana,
+                    draft.copy(id = "previous", outcome = FoodOutcome.DISCARDED)
+                ))
+            },
+            retireFood = { id, outcome ->
+                when (outcome) {
+                    FoodOutcome.CONSUMED -> {
+                        assertEquals(banana.id, id)
+                        Tasks.forResult(Unit)
+                    }
+                    FoodOutcome.DISCARDED -> {
+                        assertEquals(lettuce.id, id)
+                        discarded.task
+                    }
+                }
+            }
+        )
+
+        onMain { fridge.load() }
+        onMain {
+            assertEquals(listOf(lettuce, banana), fridge.foods)
+            assertEquals(1, fridge.discardedCount)
+            fridge.openQuantityEditor(banana)
+            fridge.recordOutcome(FoodOutcome.CONSUMED)
+        }
+        onMain {
+            assertEquals(listOf(lettuce), fridge.foods)
+            assertEquals(1, fridge.discardedCount)
+            fridge.openQuantityEditor(lettuce)
+            fridge.recordOutcome(FoodOutcome.DISCARDED)
+            assertEquals(listOf(lettuce), fridge.foods)
+            assertEquals(1, fridge.discardedCount)
+            discarded.setResult(Unit)
+        }
+        onMain {
+            assertTrue(fridge.foods.isEmpty())
+            assertEquals(2, fridge.discardedCount)
+        }
+    }
+
+    @Test
+    fun purchaseUsesTheShoppingItemAndAddsOnlyTheConfirmedFood() {
+        val item = ShoppingItem("pending", "Manzana", "2 unidades")
+        val transaction = TaskCompletionSource<String>()
+        var calls = 0
+        val fridge = FridgeViewModel(
+            loadFoods = { Tasks.forResult(emptyList()) },
+            saveFood = { error("La compra debe usar la transacción") },
+            storePurchase = { id, food ->
+                assertEquals(item.id, id)
+                assertEquals(draft, food)
+                calls++
+                transaction.task
+            }
+        )
+        onMain { fridge.load() }
+        onMain {
+            fridge.openPurchase(item)
+            assertEquals(item, fridge.purchase)
+            fridge.closeForm()
+            assertEquals(null, fridge.purchase)
+            fridge.openPurchase(item)
+            fridge.save(draft)
+            fridge.save(draft)
+            assertEquals(1, calls)
+            assertTrue(fridge.foods.isEmpty())
+            transaction.setResult("new-food")
+        }
+        onMain {
+            assertEquals(listOf(draft.copy(id = "new-food")), fridge.foods)
+            assertFalse(fridge.formOpen)
+        }
+    }
+
+    @Test
+    fun retiringWithRestockPassesTheOriginalFoodToTheAtomicWrite() {
+        val food = draft.copy(id = "available")
+        val fridge = FridgeViewModel(
+            loadFoods = { Tasks.forResult(listOf(food)) },
+            retireFood = { _, _ -> error("Se solicitó retirar y reponer juntos") },
+            retireAndRestock = { selected, outcome ->
+                assertEquals(food, selected)
+                assertEquals(FoodOutcome.CONSUMED, outcome)
+                Tasks.forResult(Unit)
+            }
+        )
+        onMain { fridge.load() }
+        onMain {
+            fridge.openQuantityEditor(food)
+            fridge.recordOutcome(FoodOutcome.CONSUMED, addToShopping = true)
+        }
+        onMain { assertTrue(fridge.foods.isEmpty()) }
     }
 
     @Test

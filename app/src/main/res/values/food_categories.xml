@@ -1,0 +1,20 @@
+<resources>
+    <string-array name="food_categories">
+        <item>Frutas</item>
+        <item>Verduras y hortalizas</item>
+        <item>Legumbres</item>
+        <item>Carnes y embutidos</item>
+        <item>Pescados y mariscos</item>
+        <item>Huevos</item>
+        <item>Lácteos</item>
+        <item>Alternativas vegetales</item>
+        <item>Cereales, pasta y pan</item>
+        <item>Frutos secos y semillas</item>
+        <item>Aceites y grasas</item>
+        <item>Salsas y condimentos</item>
+        <item>Platos preparados y sobras</item>
+        <item>Dulces y aperitivos</item>
+        <item>Bebidas</item>
+        <item>Otros</item>
+    </string-array>
+</resources>

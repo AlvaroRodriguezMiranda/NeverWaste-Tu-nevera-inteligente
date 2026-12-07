@@ -2,6 +2,7 @@ package com.example.fridgemanager.data
 
 import androidx.annotation.MainThread
 import com.example.fridgemanager.food.Food
+import com.example.fridgemanager.food.FoodOutcome
 import com.example.fridgemanager.food.toUtcDate
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.Tasks
@@ -33,15 +34,49 @@ internal object FirebaseFoodStore {
             )
         }
 
-        val fields = mapOf(
-            "name" to food.name.trim(),
-            "category" to food.category.trim(),
-            "quantity" to food.quantity.trim(),
-            "expirationDate" to food.expirationDate.toUtcDate(),
-            "createdAt" to FieldValue.serverTimestamp()
-        )
         return signedInUid().onSuccessTask { uid ->
-            foodsFor(uid).add(fields).continueWith { task -> task.result.id }
+            foodsFor(uid).add(newFoodFields(food)).continueWith { task -> task.result.id }
+        }
+    }
+
+    private fun newFoodFields(food: Food) = mapOf(
+        "name" to food.name.trim(),
+        "category" to food.category.trim(),
+        "quantity" to food.quantity.trim(),
+        "expirationDate" to food.expirationDate.toUtcDate(),
+        "createdAt" to FieldValue.serverTimestamp()
+    )
+
+    @MainThread
+    fun updateQuantity(foodId: String, quantity: String): Task<Unit> = signedInUid().onSuccessTask { uid ->
+        foodsFor(uid).document(foodId).update("quantity", quantity)
+            .onSuccessTask { Tasks.forResult(Unit) }
+    }
+
+    @MainThread
+    fun retireFood(foodId: String, outcome: FoodOutcome): Task<Unit> = signedInUid().onSuccessTask { uid ->
+        foodsFor(uid).document(foodId).update("outcome", outcome.name)
+            .onSuccessTask { Tasks.forResult(Unit) }
+    }
+
+    @MainThread
+    fun retireAndRestock(food: Food, outcome: FoodOutcome): Task<Unit> = signedInUid().onSuccessTask { uid ->
+        val shoppingItem = FirebaseShoppingStore.itemsFor(uid).document()
+        firestore.runBatch { batch ->
+            batch.update(foodsFor(uid).document(food.id), "outcome", outcome.name)
+            batch.set(shoppingItem, FirebaseShoppingStore.fields(food.name, food.quantity, food.category))
+        }.onSuccessTask { Tasks.forResult(Unit) }
+    }
+
+    @MainThread
+    fun storePurchase(shoppingId: String, food: Food): Task<String> = signedInUid().onSuccessTask { uid ->
+        val shoppingItem = FirebaseShoppingStore.itemsFor(uid).document(shoppingId)
+        val newFood = foodsFor(uid).document()
+        firestore.runTransaction { transaction ->
+            check(transaction.get(shoppingItem).exists()) { "La compra ya salió de la lista." }
+            transaction.set(newFood, newFoodFields(food))
+            transaction.delete(shoppingItem)
+            newFood.id
         }
     }
 
@@ -58,6 +93,7 @@ internal object FirebaseFoodStore {
                     category = checkNotNull(document.getString("category")),
                     quantity = checkNotNull(document.getString("quantity")),
                     expirationDate = expiration,
+                    outcome = document.getString("outcome")?.let(FoodOutcome::valueOf),
                     createdAt = checkNotNull(
                         document.getDate("createdAt", ServerTimestampBehavior.ESTIMATE)
                     )

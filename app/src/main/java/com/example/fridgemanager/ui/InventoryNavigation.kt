@@ -29,7 +29,8 @@ import java.util.Calendar
 
 private enum class InventoryTab(val label: Int, val icon: Int) {
     FRIDGE(R.string.fridge_title, R.drawable.ic_nav_fridge),
-    STATISTICS(R.string.statistics_title, R.drawable.ic_nav_statistics)
+    STATISTICS(R.string.statistics_title, R.drawable.ic_nav_statistics),
+    SHOPPING(R.string.shopping_tab, R.drawable.ic_nav_shopping)
 }
 
 @Composable
@@ -38,19 +39,23 @@ internal fun InventoryNavigation(
     today: Calendar,
     statusMessage: Int?,
     onAdd: () -> Unit,
-    onSignOut: () -> Unit
+    onSignOut: () -> Unit,
+    onChangeQuantity: ((Food) -> Unit)? = null,
+    discardedCount: Int = 0,
+    onEnableReminders: (() -> Unit)? = null,
+    shoppingContent: (@Composable () -> Unit)? = null
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(InventoryTab.FRIDGE) }
     val tabState = rememberSaveableStateHolder()
 
-    BackHandler(enabled = selectedTab == InventoryTab.STATISTICS) {
+    BackHandler(enabled = selectedTab != InventoryTab.FRIDGE) {
         selectedTab = InventoryTab.FRIDGE
     }
 
     Scaffold(
         bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                InventoryTab.entries.forEach { tab ->
+                InventoryTab.entries.filter { it != InventoryTab.SHOPPING || shoppingContent != null }.forEach { tab ->
                     NavigationBarItem(
                         selected = selectedTab == tab,
                         onClick = { selectedTab = tab },
@@ -70,12 +75,14 @@ internal fun InventoryNavigation(
             tabState.SaveableStateProvider(selectedTab.name) {
                 when (selectedTab) {
                     InventoryTab.FRIDGE -> FridgeScreen(
-                        foods, today, statusMessage = statusMessage, onAdd = onAdd, onSignOut = onSignOut
+                        foods, today, statusMessage = statusMessage, onAdd = onAdd, onSignOut = onSignOut,
+                        onChangeQuantity = onChangeQuantity, onEnableReminders = onEnableReminders
                     )
-                    InventoryTab.STATISTICS -> StatisticsScreen(foods, today, statusMessage) {
+                    InventoryTab.STATISTICS -> StatisticsScreen(foods, today, statusMessage, discardedCount) {
                         selectedTab = InventoryTab.FRIDGE
                         onAdd()
                     }
+                    InventoryTab.SHOPPING -> shoppingContent?.invoke()
                 }
             }
         }

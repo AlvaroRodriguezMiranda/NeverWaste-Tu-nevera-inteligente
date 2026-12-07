@@ -54,6 +54,7 @@ internal fun StatisticsScreen(
     foods: List<Food>,
     today: Calendar,
     statusMessage: Int?,
+    discardedCount: Int = 0,
     onAdd: () -> Unit
 ) {
     val statistics = remember(foods, today) { inventoryStatistics(foods, today) }
@@ -99,6 +100,13 @@ internal fun StatisticsScreen(
                             ChartBar(category.name, category.count, statistics.total, colors.primary)
                         }
                     }
+                }
+            }
+        }
+        if (statusMessage == null) {
+            item {
+                ChartCard(stringResource(R.string.statistics_waste_title)) {
+                    Text(pluralStringResource(R.plurals.statistics_discarded_count, discardedCount, discardedCount))
                 }
             }
         }

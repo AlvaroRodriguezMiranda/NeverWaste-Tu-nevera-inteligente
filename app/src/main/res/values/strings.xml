@@ -25,6 +25,27 @@
     <string name="auth_keep_guest">Vincula tu nevera actual a una cuenta nueva para conservar tus alimentos.</string>
     <string name="auth_switch_guest">Si accedes a otra cuenta, se abrirá el inventario de esa cuenta. Puedes volver a Crear cuenta para conservar tu nevera actual.</string>
     <string name="fridge_title">Mi nevera</string>
+    <string name="shopping_tab">Compra</string>
+    <string name="shopping_title">Lista de la compra</string>
+    <string name="shopping_add">Añadir a la compra</string>
+    <string name="shopping_remove">Quitar de la lista</string>
+    <string name="shopping_move">Pasar a la nevera</string>
+    <string name="shopping_restock">Añadir a la lista de la compra</string>
+    <string name="shopping_optional_quantity">Cantidad (opcional)</string>
+    <string name="shopping_empty">Tu lista está vacía. Añade lo que necesitas comprar.</string>
+    <string name="shopping_loading">Cargando la lista de la compra…</string>
+    <string name="shopping_load_error">No se pudo cargar la lista de la compra.</string>
+    <string name="shopping_save_error">No se pudo guardar el cambio. Inténtalo de nuevo.</string>
+    <string name="shopping_retry">Reintentar</string>
+    <plurals name="shopping_count">
+        <item quantity="one">%d producto por comprar</item>
+        <item quantity="other">%d productos por comprar</item>
+    </plurals>
+    <string name="reminder_enable">Activar avisos de caducidad</string>
+    <string name="reminder_channel">Avisos de caducidad</string>
+    <string name="reminder_expires_today">«%1$s» caduca hoy.</string>
+    <string name="reminder_expires_tomorrow">«%1$s» caduca mañana.</string>
+    <string name="reminder_expires_in_three_days">«%1$s» caduca en 3 días.</string>
     <string name="statistics_title">Estadísticas</string>
     <plurals name="statistics_total">
         <item quantity="one">alimento</item>
@@ -61,6 +82,16 @@
     <string name="food_name">Nombre</string>
     <string name="food_category">Categoría</string>
     <string name="food_quantity">Cantidad</string>
+    <string name="food_change_quantity">Cambiar cantidad</string>
+    <string name="food_retire_title">¿Qué pasó con el alimento?</string>
+    <string name="food_retire_explanation">«%1$s» saldrá de Mi nevera. Indica si lo consumiste o lo tiraste.</string>
+    <string name="food_consumed">Lo consumí</string>
+    <string name="food_discarded">Lo tiré</string>
+    <string name="statistics_waste_title">Desperdicio registrado</string>
+    <plurals name="statistics_discarded_count">
+        <item quantity="one">%d alimento marcado como desechado</item>
+        <item quantity="other">%d alimentos marcados como desechados</item>
+    </plurals>
     <string name="choose_expiration_date">Elegir fecha de caducidad</string>
     <string name="food_save">Guardar</string>
     <string name="food_saving">Guardando…</string>

@@ -11,6 +11,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,7 +26,7 @@ import java.text.DateFormat
 import java.util.Calendar
 
 @Composable
-internal fun FoodCard(food: Food, today: Calendar) {
+internal fun FoodCard(food: Food, today: Calendar, onChangeQuantity: (() -> Unit)? = null) {
     val status = expirationStatus(food.expirationDate, today)
     val borderColor = when (status) {
         ExpirationStatus.EXPIRED, ExpirationStatus.TODAY -> MaterialTheme.colorScheme.error
@@ -53,6 +54,11 @@ internal fun FoodCard(food: Food, today: Calendar) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             ExpirationBadge(status)
+            if (onChangeQuantity != null) {
+                TextButton(onClick = onChangeQuantity) {
+                    Text(stringResource(R.string.food_change_quantity))
+                }
+            }
         }
     }
 }

@@ -43,7 +43,15 @@ $env:GRADLE_USER_HOME = Join-Path $PWD '.gradle-user-home'
 
 Los ejemplos se renderizan en Preview. Para verificar el alta con Firebase configurado, abre «+», completa el nombre, la categoría, la cantidad y la fecha, y pulsa «Guardar». Comprueba que el alimento aparece al cerrarse el formulario, sigue presente después de volver a abrir la app y tiene un documento bajo el UID correspondiente en la [ruta de Firestore](ARCHITECTURE.md#documentos-de-alimentos).
 
+Para verificar la edición, publica las reglas actualizadas, abre «Cambiar cantidad» en una ficha y guarda un valor distinto. Vuelve a abrir la app y comprueba que la cantidad nueva sigue en el mismo documento. Después guarda `0` y confirma el motivo. La ficha debe salir de «Mi nevera» y, si elegiste «Lo tiré», el contador de desperdicio debe aumentar y conservarse al volver a abrir la app.
+
+Para comprobar la compra, publica el bloque de reglas de `shopping` de [firestore.rules](../firestore.rules). En una cuenta de prueba, apunta un producto en «Compra» y reabre la app para confirmar que sigue allí. Pulsa «Pasar a la nevera», completa categoría, cantidad y caducidad y comprueba que el pendiente desaparece y aparece la ficha. Retira esa ficha con cantidad cero, activa «Añadir a la lista de la compra» y confirma el motivo. Comprueba que vuelve a «Compra».
+
 ## Pruebas y evidencias
+
+Para comprobar los avisos, entra con una cuenta de prueba, pulsa «Activar avisos de caducidad» si aparece y concede el permiso. Añade tres alimentos con fechas de hoy, mañana y dentro de tres días. Revisa el panel de notificaciones. Añade un cuarto con fecha de dentro de dos días y vuelve a abrir la app. El cuarto debe quedar sin aviso y los tres primeros no deben repetirse en el mismo día.
+
+Para probar la ruta en segundo plano, deja la sesión de prueba abierta y pulsa Inicio en el emulador. Desde otro dispositivo con esa misma cuenta, añade un alimento que caduque hoy. Sin volver a abrir la app en el emulador, ejecuta `adb shell cmd jobscheduler run -f com.example.fridgemanager 28` y revisa su panel de notificaciones. El trabajo periódico necesita red y su horario real depende de Android.
 
 ```powershell
 # Emulador iniciado o dispositivo autorizado, API 24 o superior:

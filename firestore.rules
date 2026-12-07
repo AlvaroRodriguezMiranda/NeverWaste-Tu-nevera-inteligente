@@ -17,8 +17,41 @@ service cloud.firestore {
           && food.createdAt == request.time;
       }
 
+      function changesQuantity() {
+        let food = request.resource.data;
+        return food.diff(resource.data).affectedKeys().hasOnly(['quantity'])
+          && food.quantity is string
+          && food.quantity.matches('.*[^\\s].*');
+      }
+
+      function recordsOutcome() {
+        let food = request.resource.data;
+        return food.diff(resource.data).affectedKeys().hasOnly(['outcome'])
+          && food.outcome in ['CONSUMED', 'DISCARDED'];
+      }
+
       allow read: if isOwner();
       allow create: if isOwner() && isNewFood();
+      allow update: if isOwner()
+        && !('outcome' in resource.data)
+        && (changesQuantity() || recordsOutcome());
+    }
+
+    match /users/{userId}/shopping/{itemId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isShoppingItem() {
+        let item = request.resource.data;
+        return item.keys().hasOnly(['name', 'quantity', 'category'])
+          && item.name is string && item.name.matches('.*[^\\s].*')
+          && item.quantity is string
+          && item.category is string;
+      }
+
+      allow read, delete: if isOwner();
+      allow create: if isOwner() && isShoppingItem();
     }
   }
 }

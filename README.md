@@ -14,15 +14,17 @@ Es un proyecto académico: buscamos un producto funcional, atractivo y fácil de
 
 | Disponible en el código | Previsto para el MVP |
 | --- | --- |
-| «Mi nevera» con alta, lectura desde Firestore, orden por caducidad y filtro «Caducan pronto» | Edición y eliminación |
-| Barra inferior con «Mi nevera» como inicio y «Estadísticas» con gráficos de caducidad y categorías | Historial de consumo y desperdicio |
-| Tema Material 3 verde en modo claro y oscuro | Edición de cantidades, categorías y fechas de caducidad |
-| Registro con correo y contraseña, acceso con Google, recuperación y cierre de sesión | Listas de la compra en Firestore |
+| «Mi nevera» con alta por categoría, cambio de cantidad, retiro al llegar a cero y filtro «Caducan pronto» | Historial de retiradas con fechas |
+| Barra inferior con «Mi nevera» como inicio y «Estadísticas» con gráficos de caducidad, categorías y recuento de descartes | Tendencias de desperdicio por fecha |
+| Avisos de caducidad a 3 días, 1 día y el mismo día | |
+| Tema Material 3 verde en modo claro y oscuro | Editar nombre, categoría y fecha de caducidad |
+| Registro con correo y contraseña, acceso con Google, recuperación y cierre de sesión | |
+| Lista de compra por cuenta, con reposición al retirar y traslado a la nevera | |
 | Pruebas unitarias de caducidad y vistas previas con y sin productos | Verificación de la integración con un proyecto Firebase configurado |
 
 Los alimentos de ejemplo se usan solo en las vistas previas. El botón «+» abre el formulario cuando la nevera está conectada. El alimento se incorpora a la lista cuando Firestore confirma el guardado. Las tareas pendientes están en el [alcance](docs/PROJECT_SCOPE.md) y el [roadmap](docs/ROADMAP.md).
 
-Estadísticas presenta la caducidad en una gráfica de anillo y las categorías en barras. Ambas cuentan las fichas del inventario actual, cuyas cantidades pueden estar en unidades distintas. El desperdicio real se podrá medir cuando se registren los descartes.
+Estadísticas presenta la caducidad en una gráfica de anillo y las categorías en barras. Ambas cuentan las fichas del inventario actual. «Desperdicio registrado» muestra el total de fichas marcadas como desechadas.
 
 Para usar la nube, registra la app en Firebase Console, habilita **Correo electrónico/contraseña** y **Google**, configura Firestore y coloca el JSON actualizado en `app/google-services.json`. Las neveras anónimas existentes pueden vincularse a una cuenta nueva desde el formulario de registro. Consulta los [pasos de configuración](docs/DEVELOPMENT.md#configurar-firebase).
 

@@ -1,6 +1,6 @@
 # NeverWaste: instrucciones para Codex
 
-Aplicación Android académica para gestionar alimentos, caducidades y compra, reduciendo desperdicio. Usa Kotlin, Jetpack Compose y Material 3 en el módulo `app`. «Mi nevera» está conectada al código de lectura de Firestore y muestra el estado de caducidad. Nombres técnicos actuales: `FridgeManager`, `com.example.fridgemanager`.
+Aplicación Android académica para gestionar alimentos, caducidades y compra, reduciendo desperdicio. El módulo `app` usa Kotlin, Jetpack Compose y Material 3 con MVVM sencillo. Nombres técnicos actuales: `FridgeManager`, `com.example.fridgemanager`.
 
 ## Prioridades y límites
 
@@ -8,12 +8,19 @@ Aplicación Android académica para gestionar alimentos, caducidades y compra, r
 - Respeta la estructura y las convenciones oficiales Kotlin. Nombres descriptivos, funciones pequeñas, errores previsibles gestionados y proyecto compilable.
 - Evita funciones largas, abstracciones prematuras, patrones y dependencias innecesarios. Reutiliza y separa negocio de UI cuando simplifique la comprensión.
 - No hagas refactorizaciones masivas sin autorización ni modifiques Gradle sin necesidad. Para cambiar tecnologías, justifica y pide aprobación.
-- El backend elegido es Firebase. Firebase Authentication gestionará los usuarios, Cloud Firestore almacenará sus alimentos y listas de la compra, y las reglas de seguridad de Firebase limitarán las lecturas y escrituras a los datos del usuario autenticado.
+- Firebase Authentication gestiona las cuentas. Cloud Firestore almacena sus alimentos y listas de la compra. `firestore.rules` define las operaciones permitidas por UID. Justifica cualquier cambio de reglas y documenta si hace falta publicarlas.
 - El SDK y la integración inicial ya están en el código. Cada entorno debe usar su `app/google-services.json` real y habilitar Firebase en la consola según [DEVELOPMENT](docs/DEVELOPMENT.md). No uses Room, SQLite ni otro almacenamiento local persistente como solución principal. Cualquier otro servicio externo, servicio de pago o función de IA requiere autorización.
-- Mantén Compose independiente del SDK de Firebase. Pasa los alimentos como datos Kotlin a «Mi nevera» y conserva los datos de demostración en las vistas previas.
-- Sigue el MVVM del módulo `app`. Las pantallas Compose viven en `ui/<funcionalidad>/` con su ViewModel. Los ViewModel coordinan operaciones y estado, `data/` concentra el acceso a Firebase y `food/` contiene las reglas y el modelo Kotlin de alimentos. Separa archivos cuando tengan responsabilidades distintas y usa comentarios para explicar decisiones que el código por sí solo no deja claras.
 - No elimines código funcional por preferencias personales. No modifiques secretos ni credenciales. No realices commits ni pushes automáticamente.
 - No instales herramientas, habilites permisos especiales ni modifiques la configuración global de Codex sin autorización. No crees subagentes salvo petición explícita.
+
+## Arquitectura del módulo
+
+- **Model.** `food/` contiene los datos Kotlin (`Food`, `ShoppingItem`) y las funciones de validación, caducidad y estadísticas.
+- **View.** Las pantallas y componentes Compose viven en `ui/<funcionalidad>/`. Renderizan datos Kotlin, conservan el estado local de los formularios y envían acciones a los ViewModel. Mantén las consultas y escrituras de Firebase fuera de los composables. Los datos de ejemplo pertenecen a las vistas previas.
+- **ViewModel.** `AuthViewModel`, `FridgeViewModel` y `ShoppingViewModel` coordinan sus acciones, estado asíncrono y errores. Estadísticas reutiliza el inventario de `FridgeViewModel`.
+- **Repository.** Los objetos concretos `FirebaseAccountStore`, `FirebaseFoodStore` y `FirebaseShoppingStore` en `data/` encapsulan las operaciones de Authentication y Firestore. Conserva sus nombres y reutilízalos para ampliar las funcionalidades.
+- `MainActivity` inicializa Firebase y conecta el estado de sesión, la navegación y el ciclo de vida Android. `reminders/` implementa la programación y la publicación de avisos.
+- Mantén esta separación con clases y funciones concretas. Justifica y explica antes cualquier cambio estructural importante. Añade interfaces, casos de uso, inyección con Hilt u otras capas solo ante una necesidad demostrada. Consulta [ARCHITECTURE](docs/ARCHITECTURE.md).
 
 ## Ciclo de cada tarea
 

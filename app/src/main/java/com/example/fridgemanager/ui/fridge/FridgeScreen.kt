@@ -23,6 +23,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -63,7 +64,9 @@ internal fun FridgeScreen(
     showSampleLabel: Boolean = false,
     statusMessage: Int? = null,
     onAdd: () -> Unit = {},
-    onSignOut: (() -> Unit)? = null
+    onSignOut: (() -> Unit)? = null,
+    onChangeQuantity: ((Food) -> Unit)? = null,
+    onEnableReminders: (() -> Unit)? = null
 ) {
     val addLabel = stringResource(R.string.add_food)
     var onlyExpiringSoon by rememberSaveable { mutableStateOf(false) }
@@ -102,6 +105,13 @@ internal fun FridgeScreen(
             item {
                 FridgeHeader(foods.size.takeIf { statusMessage == null }, showSampleLabel, onSignOut)
             }
+            if (onEnableReminders != null) {
+                item {
+                    OutlinedButton(onClick = onEnableReminders) {
+                        Text(stringResource(R.string.reminder_enable))
+                    }
+                }
+            }
             if (statusMessage != null) {
                 item {
                     Surface(shape = MaterialTheme.shapes.large) {
@@ -128,7 +138,9 @@ internal fun FridgeScreen(
                             )
                         }
                     } else {
-                        items(visibleFoods) { food -> FoodCard(food, today) }
+                        items(visibleFoods) { food ->
+                            FoodCard(food, today, onChangeQuantity?.let { change -> { change(food) } })
+                        }
                     }
                 }
             }

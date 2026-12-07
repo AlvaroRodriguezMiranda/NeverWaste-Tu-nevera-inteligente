@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.fridgemanager.R
 import com.example.fridgemanager.food.Food
+import com.example.fridgemanager.food.ShoppingItem
 import com.example.fridgemanager.food.foodFromForm
 import java.text.DateFormat
 import java.util.Calendar
@@ -32,11 +33,12 @@ internal fun AddFoodDialog(
     isSaving: Boolean,
     saveError: Boolean,
     onDismiss: () -> Unit,
-    onSave: (Food) -> Unit
+    onSave: (Food) -> Unit,
+    purchase: ShoppingItem? = null
 ) {
-    var name by rememberSaveable { mutableStateOf("") }
-    var category by rememberSaveable { mutableStateOf("") }
-    var quantity by rememberSaveable { mutableStateOf("") }
+    var name by rememberSaveable(purchase?.id) { mutableStateOf(purchase?.name.orEmpty()) }
+    var category by rememberSaveable(purchase?.id) { mutableStateOf(purchase?.category.orEmpty()) }
+    var quantity by rememberSaveable(purchase?.id) { mutableStateOf(purchase?.quantity.orEmpty()) }
     var expirationMillis by rememberSaveable { mutableStateOf<Long?>(null) }
     val expiration = expirationMillis?.let { millis ->
         Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { timeInMillis = millis }
@@ -46,7 +48,7 @@ internal fun AddFoodDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.add_food)) },
+        title = { Text(stringResource(if (purchase == null) R.string.add_food else R.string.shopping_move)) },
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
@@ -59,12 +61,10 @@ internal fun AddFoodDialog(
                     singleLine = true,
                     label = { Text(stringResource(R.string.food_name)) }
                 )
-                OutlinedTextField(
-                    value = category,
-                    onValueChange = { category = it },
-                    enabled = !isSaving,
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.food_category)) }
+                FoodCategoryDropdown(
+                    selectedCategory = category,
+                    onCategorySelected = { category = it },
+                    enabled = !isSaving
                 )
                 OutlinedTextField(
                     value = quantity,

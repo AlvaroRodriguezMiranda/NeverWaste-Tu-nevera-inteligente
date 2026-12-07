@@ -10,8 +10,15 @@ internal data class Food(
     val quantity: String,
     val expirationDate: Calendar,
     val id: String = "",
-    val createdAt: Date? = null
+    val createdAt: Date? = null,
+    val outcome: FoodOutcome? = null
 )
+
+internal enum class FoodOutcome { CONSUMED, DISCARDED }
+
+private val zeroQuantity = Regex("""0+(?:[.,]0+)?(?:\s*\p{L}[\p{L}\s]*)?""")
+
+internal fun isZeroQuantity(quantity: String): Boolean = zeroQuantity.matches(quantity.trim())
 
 internal fun foodFromForm(
     name: String,
