@@ -5,7 +5,7 @@ NeverWaste usa un módulo Android `app` con Kotlin, Jetpack Compose y Material 3
 ## MVVM en el proyecto
 
 - **Model.** `Food` y `ShoppingItem` representan alimentos y pendientes de compra. Las funciones de `food/` validan el borrador y calculan caducidades, avisos y estadísticas.
-- **View.** Los composables de `ui/auth`, `ui/fridge`, `ui/statistics` y `ui/shopping` leen el estado y envían las acciones del usuario. Los campos del formulario se mantienen con `rememberSaveable`.
+- **View.** Los composables de `ui/auth`, `ui/fridge`, `ui/statistics`, `ui/shopping` y `ui/settings` leen el estado y envían las acciones del usuario. Los campos del formulario se mantienen con `rememberSaveable`.
 - **ViewModel.** `AuthViewModel` observa la sesión y coordina acceso y recuperación. `FridgeViewModel` mantiene el inventario y los estados de carga y guardado. `ShoppingViewModel` observa los pendientes de la cuenta y coordina su alta y retirada. Los tres se obtienen mediante `ViewModelProvider`. Estadísticas deriva sus datos del inventario y de los descartes de `FridgeViewModel`.
 - **Repository.** Los objetos `FirebaseAccountStore`, `FirebaseFoodStore` y `FirebaseShoppingStore` desempeñan este papel en `data/`. Abren las colecciones, convierten los documentos en datos Kotlin y ejecutan las escrituras. Authentication y Firestore se usan a través de estos objetos para las operaciones de las pantallas.
 
@@ -16,7 +16,7 @@ Los ViewModel usan tipos del SDK como `Task` y, en Compra, `ListenerRegistration
 ```text
 MainActivity.onCreate()
   → FirebaseApp
-  → AuthViewModel → AuthScreen o navegación con «Mi nevera», «Estadísticas» y «Compra»
+  → AuthViewModel → AuthScreen o navegación con «Mi nevera», «Estadísticas», «Compra» y «Ajustes»
   → FridgeViewModel.load()
   → FirebaseFoodStore.loadFoods()
   → Cloud Firestore: users/{userId}/foods
@@ -29,6 +29,7 @@ MainActivity.onCreate()
 | `MainActivity.kt` | Inicializa Firebase, conecta los ViewModel con las pantallas, coordina el cambio de cuenta y solicita permisos de avisos. |
 | `ui/auth/` | Formularios de acceso y recuperación, selección de cuenta de Google y estado de pantalla. |
 | `ui/InventoryNavigation.kt` | Barra inferior de Material 3. Abre «Mi nevera» al iniciar sesión y conserva el estado de cada pestaña al alternar. |
+| `ui/settings/SettingsScreen.kt` y `ui/theme/` | Ajustes muestra la opción activa y comunica los cambios. `MainActivity` lee y guarda `ThemeMode` en `SharedPreferences` y aplica `FridgeManagerTheme` por encima de la autenticación y de la navegación. |
 | `ui/shopping/` y `data/FirebaseShoppingStore.kt` | Muestran los productos pendientes y observan la colección `users/{uid}/shopping` de la cuenta activa. |
 | `ui/fridge/FridgeViewModel.kt` | Conserva la lista y el estado de la operación durante recreaciones de la Activity. |
 | `ui/fridge/AddFoodDialog.kt` y `FoodCategoryDropdown.kt` | Recogen los campos y la fecha de caducidad del nuevo alimento. El selector usa el catálogo de `res/values/food_categories.xml`. |

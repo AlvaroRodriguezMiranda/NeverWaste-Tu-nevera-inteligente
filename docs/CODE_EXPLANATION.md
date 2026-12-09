@@ -4,6 +4,14 @@
 
 Android llama a `MainActivity.onCreate` al abrir la aplicación. La Activity inicializa Firebase y monta Compose. El estado de `AuthViewModel` indica si corresponde mostrar `AuthScreen` o «Mi nevera». Al cambiar el UID, `FridgeViewModel.selectAccount` vacía la lista y registra un nuevo número de sesión. Las respuestas asíncronas anteriores se descartan.
 
+## Apariencia
+
+Al abrir la aplicación, `MainActivity` lee la preferencia del dispositivo desde `SharedPreferences`. `ThemeMode` representa las tres opciones y, si falta el valor guardado, se usa `SYSTEM`. En este modo, `isSystemInDarkTheme()` decide qué paleta corresponde.
+
+`SettingsScreen` recibe el modo actual y una función que comunica la opción elegida a `MainActivity` a través de `InventoryNavigation`. Al cambiar `mutableStateOf`, Compose actualiza `FridgeManagerTheme`, que envuelve las pantallas y los diálogos. La Activity también ajusta los iconos de las barras del sistema. El selector de fecha es un diálogo nativo y toma el modo efectivo del tema de Compose para elegir su estilo Android.
+
+**¿Por qué se mantiene al cerrar la app?** `SharedPreferences` guarda el nombre de la opción en el dispositivo. `apply()` actualiza la preferencia en memoria y escribe en disco de forma asíncrona. La elección se comparte entre las cuentas que usen esa instalación.
+
 ## Alimentos y caducidad
 
 `Food` es una `data class` Kotlin con ID, nombre, categoría, cantidad, fecha de caducidad y fecha de creación. La cantidad conserva su unidad como texto. El ID queda vacío antes del alta y la fecha de creación se obtiene del servidor. `ExpirationStatus` es un `enum class` con los cinco estados posibles.

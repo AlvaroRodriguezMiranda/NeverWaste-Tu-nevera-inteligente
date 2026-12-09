@@ -2,4 +2,8 @@
 <resources>
 
     <style name="Theme.FridgeManager" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.FridgeManager.DatePicker.Dark" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#A1D4A8</item>
+    </style>
 </resources>

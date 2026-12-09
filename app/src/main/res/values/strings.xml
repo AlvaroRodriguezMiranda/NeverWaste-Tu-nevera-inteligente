@@ -26,6 +26,11 @@
     <string name="auth_switch_guest">Si accedes a otra cuenta, se abrirá el inventario de esa cuenta. Puedes volver a Crear cuenta para conservar tu nevera actual.</string>
     <string name="fridge_title">Mi nevera</string>
     <string name="shopping_tab">Compra</string>
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="theme_light">Modo claro</string>
+    <string name="theme_dark">Modo oscuro</string>
+    <string name="theme_system">Predeterminado del sistema</string>
     <string name="shopping_title">Lista de la compra</string>
     <string name="shopping_add">Añadir a la compra</string>
     <string name="shopping_remove">Quitar de la lista</string>

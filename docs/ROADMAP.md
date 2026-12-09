@@ -27,7 +27,8 @@ Estados: **pendiente** = sin implementar; **en curso** = trabajo iniciado sin ac
 | 3 | En curso | Conectar «Mi nevera» a Cloud Firestore | Lectura y formulario de alta conectados. Falta verificar ambas operaciones con el backend. |
 | 4 | En curso | Lista de compra: añadir, reponer, quitar y trasladar a la nevera | Flujo implementado. Pruebas con Firebase real pendientes de publicar las reglas. |
 | 4 | En curso | Guardar la lista de la compra en Cloud Firestore | Pendiente verificar recuperación tras reinicio y aislamiento por cuenta. |
-| 5 | Pendiente | Accesibilidad, tema y estados de error | Tamaño de fuente, contraste, TalkBack y modo oscuro |
+| 5 | En curso | Selector de apariencia en Ajustes | Implementado con preferencia local. Pendiente comprobar persistencia y contraste en teléfono. |
+| 5 | Pendiente | Accesibilidad y estados de error | Tamaño de fuente, contraste y TalkBack |
 | 5 | Pendiente | Demostración del MVP y defensa | Flujo completo, tests de negocio y explicación actualizada |
 | 5 | Completado | Barra inferior y estadísticas del inventario | `InventoryNavigationTest` comprueba el inicio, el regreso y el estado vacío en API 37. `InventoryStatisticsTest` cubre recuentos, umbrales y categorías. |
 | 5 | En curso | Avisos de caducidad a 3 días, 1 día y el mismo día | Pendiente verificar entrega real con permiso y cuenta de prueba. |

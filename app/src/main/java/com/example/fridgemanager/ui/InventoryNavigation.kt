@@ -24,13 +24,16 @@ import androidx.compose.ui.res.stringResource
 import com.example.fridgemanager.R
 import com.example.fridgemanager.food.Food
 import com.example.fridgemanager.ui.fridge.FridgeScreen
+import com.example.fridgemanager.ui.settings.SettingsScreen
 import com.example.fridgemanager.ui.statistics.StatisticsScreen
+import com.example.fridgemanager.ui.theme.ThemeMode
 import java.util.Calendar
 
 private enum class InventoryTab(val label: Int, val icon: Int) {
     FRIDGE(R.string.fridge_title, R.drawable.ic_nav_fridge),
     STATISTICS(R.string.statistics_title, R.drawable.ic_nav_statistics),
-    SHOPPING(R.string.shopping_tab, R.drawable.ic_nav_shopping)
+    SHOPPING(R.string.shopping_tab, R.drawable.ic_nav_shopping),
+    SETTINGS(R.string.settings_title, R.drawable.ic_nav_settings)
 }
 
 @Composable
@@ -43,7 +46,9 @@ internal fun InventoryNavigation(
     onChangeQuantity: ((Food) -> Unit)? = null,
     discardedCount: Int = 0,
     onEnableReminders: (() -> Unit)? = null,
-    shoppingContent: (@Composable () -> Unit)? = null
+    shoppingContent: (@Composable () -> Unit)? = null,
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    onThemeModeChange: (ThemeMode) -> Unit = {}
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(InventoryTab.FRIDGE) }
     val tabState = rememberSaveableStateHolder()
@@ -55,7 +60,8 @@ internal fun InventoryNavigation(
     Scaffold(
         bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                InventoryTab.entries.filter { it != InventoryTab.SHOPPING || shoppingContent != null }.forEach { tab ->
+                val tabs = InventoryTab.entries.filter { it != InventoryTab.SHOPPING || shoppingContent != null }
+                tabs.forEach { tab ->
                     NavigationBarItem(
                         selected = selectedTab == tab,
                         onClick = { selectedTab = tab },
@@ -83,6 +89,7 @@ internal fun InventoryNavigation(
                         onAdd()
                     }
                     InventoryTab.SHOPPING -> shoppingContent?.invoke()
+                    InventoryTab.SETTINGS -> SettingsScreen(themeMode, onThemeModeChange)
                 }
             }
         }

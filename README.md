@@ -15,9 +15,9 @@ Es un proyecto académico: buscamos un producto funcional, atractivo y fácil de
 | Disponible en el código | Previsto para el MVP |
 | --- | --- |
 | «Mi nevera» con alta por categoría, cambio de cantidad, retiro al llegar a cero y filtro «Caducan pronto» | Historial de retiradas con fechas |
-| Barra inferior con «Mi nevera» como inicio y «Estadísticas» con gráficos de caducidad, categorías y recuento de descartes | Tendencias de desperdicio por fecha |
+| Barra inferior con «Mi nevera» como inicio, «Estadísticas», «Compra» y «Ajustes» | Tendencias de desperdicio por fecha |
 | Avisos de caducidad a 3 días, 1 día y el mismo día | |
-| Tema Material 3 verde en modo claro y oscuro | Editar nombre, categoría y fecha de caducidad |
+| Tema Material 3 verde con selector en «Ajustes → Apariencia». Permite elegir claro, oscuro o el del sistema y guarda la elección en el dispositivo. | Editar nombre, categoría y fecha de caducidad |
 | Registro con correo y contraseña, acceso con Google, recuperación y cierre de sesión | |
 | Lista de compra por cuenta, con reposición al retirar y traslado a la nevera | |
 | Pruebas unitarias de caducidad y vistas previas con y sin productos | Verificación de la integración con un proyecto Firebase configurado |

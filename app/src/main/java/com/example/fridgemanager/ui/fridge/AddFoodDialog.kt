@@ -24,6 +24,7 @@ import com.example.fridgemanager.R
 import com.example.fridgemanager.food.Food
 import com.example.fridgemanager.food.ShoppingItem
 import com.example.fridgemanager.food.foodFromForm
+import com.example.fridgemanager.ui.theme.LocalDarkTheme
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.TimeZone
@@ -44,6 +45,7 @@ internal fun AddFoodDialog(
         Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { timeInMillis = millis }
     }
     val context = LocalContext.current
+    val datePickerTheme = if (LocalDarkTheme.current) R.style.Theme_FridgeManager_DatePicker_Dark else 0
     val draft = foodFromForm(name, category, quantity, expiration)
 
     AlertDialog(
@@ -79,6 +81,7 @@ internal fun AddFoodDialog(
                         val initial = expiration ?: Calendar.getInstance()
                         DatePickerDialog(
                             context,
+                            datePickerTheme,
                             { _, year, month, day ->
                                 expirationMillis = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
                                     clear()

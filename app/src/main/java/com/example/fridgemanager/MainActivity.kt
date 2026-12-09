@@ -3,14 +3,17 @@ package com.example.fridgemanager
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -33,11 +36,17 @@ import com.example.fridgemanager.ui.fridge.FridgeViewModel
 import com.example.fridgemanager.ui.shopping.ShoppingScreen
 import com.example.fridgemanager.ui.shopping.ShoppingViewModel
 import com.example.fridgemanager.ui.theme.FridgeManagerTheme
+import com.example.fridgemanager.ui.theme.ThemeMode
 import com.google.firebase.FirebaseApp
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
 class MainActivity : ComponentActivity() {
+    private companion object {
+        const val APPEARANCE_PREFERENCES = "appearance"
+        const val THEME_MODE_KEY = "theme_mode"
+    }
+
     private val fridge by lazy { ViewModelProvider(this)[FridgeViewModel::class.java] }
     private val shopping by lazy { ViewModelProvider(this)[ShoppingViewModel::class.java] }
     private var auth: AuthViewModel? = null
@@ -52,13 +61,23 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val preferences = getSharedPreferences(APPEARANCE_PREFERENCES, MODE_PRIVATE)
+        val savedMode = preferences.getString(THEME_MODE_KEY, null)
+        var themeMode by mutableStateOf(ThemeMode.entries.firstOrNull { it.name == savedMode } ?: ThemeMode.SYSTEM)
         val account = FirebaseApp.initializeApp(applicationContext)?.let {
             ViewModelProvider(this)[AuthViewModel::class.java]
         }
         auth = account
 
         setContent {
-            FridgeManagerTheme {
+            val darkTheme = when (themeMode) {
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+            }
+            LaunchedEffect(darkTheme) { updateSystemBars(darkTheme) }
+
+            FridgeManagerTheme(darkTheme = darkTheme) {
                 if (account == null) {
                     FridgeScreen(emptyList(), today, statusMessage = R.string.fridge_firebase_missing)
                 } else {
@@ -92,6 +111,11 @@ class MainActivity : ComponentActivity() {
                                 onChangeQuantity = fridge::openQuantityEditor,
                                 discardedCount = fridge.discardedCount,
                                 onEnableReminders = { openNotificationPermission() }.takeUnless { notificationsEnabled },
+                                themeMode = themeMode,
+                                onThemeModeChange = { mode ->
+                                    themeMode = mode
+                                    preferences.edit().putString(THEME_MODE_KEY, mode.name).apply()
+                                },
                                 shoppingContent = {
                                     ShoppingScreen(shopping, canMove = fridge.statusMessage == null, onMove = fridge::openPurchase)
                                 },
@@ -119,6 +143,16 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        }
+    }
+
+    private fun updateSystemBars(darkTheme: Boolean) {
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme },
+            navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.BLACK) { darkTheme }
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
         }
     }
 
