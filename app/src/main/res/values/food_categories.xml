@@ -1,20 +1,36 @@
 <resources>
+    <string name="category_fruit">Frutas</string>
+    <string name="category_vegetables">Verduras y hortalizas</string>
+    <string name="category_legumes">Legumbres</string>
+    <string name="category_meat">Carnes y embutidos</string>
+    <string name="category_fish">Pescados y mariscos</string>
+    <string name="category_eggs">Huevos</string>
+    <string name="category_dairy">Lácteos</string>
+    <string name="category_plant_alternatives">Alternativas vegetales</string>
+    <string name="category_grains">Cereales, pasta y pan</string>
+    <string name="category_nuts">Frutos secos y semillas</string>
+    <string name="category_oils">Aceites y grasas</string>
+    <string name="category_sauces">Salsas y condimentos</string>
+    <string name="category_meals">Platos preparados y sobras</string>
+    <string name="category_snacks">Dulces y aperitivos</string>
+    <string name="category_drinks">Bebidas</string>
+
     <string-array name="food_categories">
-        <item>Frutas</item>
-        <item>Verduras y hortalizas</item>
-        <item>Legumbres</item>
-        <item>Carnes y embutidos</item>
-        <item>Pescados y mariscos</item>
-        <item>Huevos</item>
-        <item>Lácteos</item>
-        <item>Alternativas vegetales</item>
-        <item>Cereales, pasta y pan</item>
-        <item>Frutos secos y semillas</item>
-        <item>Aceites y grasas</item>
-        <item>Salsas y condimentos</item>
-        <item>Platos preparados y sobras</item>
-        <item>Dulces y aperitivos</item>
-        <item>Bebidas</item>
+        <item>@string/category_fruit</item>
+        <item>@string/category_vegetables</item>
+        <item>@string/category_legumes</item>
+        <item>@string/category_meat</item>
+        <item>@string/category_fish</item>
+        <item>@string/category_eggs</item>
+        <item>@string/category_dairy</item>
+        <item>@string/category_plant_alternatives</item>
+        <item>@string/category_grains</item>
+        <item>@string/category_nuts</item>
+        <item>@string/category_oils</item>
+        <item>@string/category_sauces</item>
+        <item>@string/category_meals</item>
+        <item>@string/category_snacks</item>
+        <item>@string/category_drinks</item>
         <item>Otros</item>
     </string-array>
 </resources>

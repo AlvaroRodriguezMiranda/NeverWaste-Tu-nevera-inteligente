@@ -20,6 +20,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -66,7 +67,9 @@ internal fun FridgeScreen(
     onAdd: () -> Unit = {},
     onSignOut: (() -> Unit)? = null,
     onChangeQuantity: ((Food) -> Unit)? = null,
-    onEnableReminders: (() -> Unit)? = null
+    onEnableReminders: (() -> Unit)? = null,
+    onScan: (() -> Unit)? = null,
+    barcodeScan: BarcodeScanState = BarcodeScanState()
 ) {
     val addLabel = stringResource(R.string.add_food)
     var onlyExpiringSoon by rememberSaveable { mutableStateOf(false) }
@@ -78,22 +81,45 @@ internal fun FridgeScreen(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         contentColor = MaterialTheme.colorScheme.onBackground,
+        snackbarHost = {
+            if (barcodeScan.isLookingUp || barcodeScan.message != null) {
+                Surface(
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh
+                ) {
+                    BarcodeFeedback(barcodeScan, Modifier.padding(12.dp))
+                }
+            }
+        },
         floatingActionButton = {
             if (statusMessage == null) {
-                ExtendedFloatingActionButton(
-                    onClick = onAdd,
-                    modifier = Modifier.semantics { contentDescription = addLabel },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    icon = {
-                        Text(
-                            "+",
-                            modifier = Modifier.clearAndSetSemantics {},
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                    },
-                    text = { Text(addLabel, modifier = Modifier.clearAndSetSemantics {}) }
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (onScan != null) {
+                        FilledTonalIconButton(
+                            onClick = onScan,
+                            enabled = !barcodeScan.busy,
+                            modifier = Modifier.size(56.dp),
+                            shape = MaterialTheme.shapes.large
+                        ) {
+                            Icon(painterResource(R.drawable.ic_barcode_scan), stringResource(R.string.barcode_scan))
+                        }
+                    }
+                    ExtendedFloatingActionButton(
+                        onClick = onAdd,
+                        modifier = Modifier.semantics { contentDescription = addLabel },
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        icon = {
+                            Text(
+                                "+",
+                                modifier = Modifier.clearAndSetSemantics {},
+                                style = MaterialTheme.typography.titleLarge
+                            )
+                        },
+                        text = { Text(addLabel, modifier = Modifier.clearAndSetSemantics {}) }
+                    )
+                }
             }
         }
     ) { padding ->

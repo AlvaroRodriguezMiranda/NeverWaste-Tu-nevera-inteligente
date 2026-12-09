@@ -11,7 +11,9 @@ internal data class Food(
     val expirationDate: Calendar,
     val id: String = "",
     val createdAt: Date? = null,
-    val outcome: FoodOutcome? = null
+    val outcome: FoodOutcome? = null,
+    val barcode: String? = null,
+    val imageUrl: String? = null
 )
 
 internal enum class FoodOutcome { CONSUMED, DISCARDED }
@@ -24,10 +26,16 @@ internal fun foodFromForm(
     name: String,
     category: String,
     quantity: String,
-    expiration: Calendar?
+    expiration: Calendar?,
+    barcode: String? = null,
+    imageUrl: String? = null
 ): Food? {
     if (name.isBlank() || category.isBlank() || quantity.isBlank() || expiration == null) return null
-    return Food(name.trim(), category.trim(), quantity.trim(), expiration)
+    return Food(
+        name.trim(), category.trim(), quantity.trim(), expiration,
+        barcode = barcode?.takeIf(::isValidProductBarcode),
+        imageUrl = productImageUrl(imageUrl)
+    )
 }
 
 internal fun Calendar.toUtcDate(): Date {

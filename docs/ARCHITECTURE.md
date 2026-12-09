@@ -54,6 +54,14 @@ Al cambiar o cerrar la cuenta, el ViewModel vacía el inventario y descarta las 
 
 Las pruebas instrumentadas de `FridgeViewModelTest` sustituyen las funciones de acceso a datos por respuestas controladas. Así se comprueba la espera, el bloqueo de duplicados y el reintento sin escribir en Firebase. La verificación con un proyecto real se realiza por separado.
 
+## Escaneo y fotografía
+
+`MainActivity` conecta los dos botones de escaneo con `ProductBarcodeScanner`. Google Play Services abre su propia cámara y el adaptador devuelve un código validado como texto o un resultado de cancelación o error. `FridgeViewModel` bloquea escaneos simultáneos, descarta resultados de formularios cerrados y coordina la consulta sin guardar el alimento.
+
+`OpenFoodFactsRepository` solicita un producto en `GET https://world.openfoodfacts.org/api/v3/product/{code}`. Usa `HttpsURLConnection` en `Dispatchers.IO`, un User-Agent del proyecto, tiempos límite y una ventana local de 15 peticiones por minuto. Solo envía el código y la configuración de la petición. El parser convierte el JSON en `CatalogProduct` y distingue resultados ausentes, errores HTTP y respuestas inválidas.
+
+El formulario aplica el resultado una vez por escaneo, conserva cantidad y caducidad y solo sugiere una categoría si las etiquetas reconocidas apuntan a la misma opción del desplegable. Las miniaturas usan Coil y su caché. Los filtros de URL se limitan a fotos HTTPS de Open Food Facts. El formulario de traslado desde Compra sigue usando sus propios datos.
+
 ## Documentos de alimentos
 
 Cada documento vive en `users/{userId}/foods/{foodId}`. El SDK genera `foodId` al guardar. En Kotlin se expone como `Food.id`, obtenido del documento al leerlo.
@@ -65,6 +73,10 @@ Cada documento vive en `users/{userId}/foods/{foodId}`. El SDK genera `foodId` a
 | `quantity` | Texto con la cantidad y la unidad, por ejemplo «500 g». |
 | `expirationDate` | Timestamp que representa la medianoche UTC del día de caducidad. La lectura usa UTC para conservar ese día aunque cambie la zona horaria. |
 | `createdAt` | Timestamp generado por el servidor al escribir. |
+| `barcode` | Texto opcional con el código comercial validado. Puede repetirse en documentos con distintos ID. |
+| `imageUrl` | Texto opcional con la URL HTTPS de la fotografía frontal de Open Food Facts. |
 | `outcome` | Campo opcional. `CONSUMED` indica consumo y `DISCARDED` indica descarte. Su presencia retira la ficha del inventario activo. |
+
+Los campos opcionales se omiten cuando el alimento se registra sin ellos. Los documentos antiguos se leen con ambos valores ausentes. Las operaciones de cantidad y retirada actualizan campos concretos y conservan sus metadatos. La reposición sigue creando un pendiente con los datos propios de Compra. Las reglas permiten los campos opcionales en el alta del propietario y mantienen las restricciones de actualización. Publica el cambio en el proyecto de prueba antes de intentar guardar un alimento escaneado.
 
 La reposición al retirar guarda el motivo y crea el pendiente en un lote atómico. Para trasladar una compra, una transacción verifica que el pendiente exista, crea el alimento con su caducidad y elimina el pendiente. La conexión con un proyecto real requiere publicar las reglas descritas en la [configuración de Firebase](DEVELOPMENT.md#configurar-firebase).

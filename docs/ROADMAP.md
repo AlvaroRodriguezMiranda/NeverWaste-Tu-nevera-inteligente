@@ -15,6 +15,7 @@ Estados: **pendiente** = sin implementar; **en curso** = trabajo iniciado sin ac
 | 1 | Pendiente | Modelo y validaciones Kotlin simples | Tests de datos válidos e inválidos |
 | 1 | Completado | Función determinista de estado de caducidad | ExpirationStatusTest: límites, cambio de año y febrero bisiesto |
 | 2 | En curso | Inventario con estado vacío | Lista de ejemplo y aviso comprobados en la primera versión. La versión conectada requiere un proyecto Firebase para verificar carga y estado vacío. |
+| 2 | En curso | Escaneo de alimentos y foto frontal | Implementación y pruebas con datos simulados. Falta publicar reglas en el proyecto de prueba y verificar cámara, catálogo y guardado en un teléfono. |
 | 2 | En curso | Formulario para añadir alimentos | Confirmación, doble pulsación y reintento comprobados en emulador con respuestas simuladas. Falta verificar el alta y su recuperación con Firebase configurado. |
 | 2 | En curso | Editar cantidad | Flujo implementado. Pendiente publicar las reglas y verificar el guardado con Firebase. |
 | 2 | En curso | Retirar alimentos al llegar a cero y registrar descartes | Implementado con confirmación. Pendiente publicar las reglas y verificar el retiro con Firebase. |

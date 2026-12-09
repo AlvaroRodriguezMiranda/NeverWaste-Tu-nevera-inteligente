@@ -23,6 +23,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.example.fridgemanager.R
 import com.example.fridgemanager.food.Food
+import com.example.fridgemanager.ui.fridge.BarcodeScanState
 import com.example.fridgemanager.ui.fridge.FridgeScreen
 import com.example.fridgemanager.ui.settings.SettingsScreen
 import com.example.fridgemanager.ui.statistics.StatisticsScreen
@@ -48,7 +49,9 @@ internal fun InventoryNavigation(
     onEnableReminders: (() -> Unit)? = null,
     shoppingContent: (@Composable () -> Unit)? = null,
     themeMode: ThemeMode = ThemeMode.SYSTEM,
-    onThemeModeChange: (ThemeMode) -> Unit = {}
+    onThemeModeChange: (ThemeMode) -> Unit = {},
+    onScan: (() -> Unit)? = null,
+    barcodeScan: BarcodeScanState = BarcodeScanState()
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(InventoryTab.FRIDGE) }
     val tabState = rememberSaveableStateHolder()
@@ -82,7 +85,8 @@ internal fun InventoryNavigation(
                 when (selectedTab) {
                     InventoryTab.FRIDGE -> FridgeScreen(
                         foods, today, statusMessage = statusMessage, onAdd = onAdd, onSignOut = onSignOut,
-                        onChangeQuantity = onChangeQuantity, onEnableReminders = onEnableReminders
+                        onChangeQuantity = onChangeQuantity, onEnableReminders = onEnableReminders,
+                        onScan = onScan, barcodeScan = barcodeScan
                     )
                     InventoryTab.STATISTICS -> StatisticsScreen(foods, today, statusMessage, discardedCount) {
                         selectedTab = InventoryTab.FRIDGE

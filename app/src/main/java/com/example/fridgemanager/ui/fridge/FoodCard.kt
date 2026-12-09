@@ -3,6 +3,8 @@ package com.example.fridgemanager.ui.fridge
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
@@ -43,17 +45,23 @@ internal fun FoodCard(food: Food, today: Calendar, onChangeQuantity: (() -> Unit
         border = BorderStroke(1.dp, borderColor)
     ) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(food.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-            Text(
-                stringResource(R.string.food_details, food.category, food.quantity),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ProductThumbnail(food.imageUrl, Modifier.size(56.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(food.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        stringResource(R.string.food_details, food.category, food.quantity),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
             Text(
                 stringResource(R.string.food_expiration_date, date),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             ExpirationBadge(status)
+            food.barcode?.let { OpenFoodFactsCredit(it, R.string.barcode_catalog_link) }
             if (onChangeQuantity != null) {
                 TextButton(onClick = onChangeQuantity) {
                     Text(stringResource(R.string.food_change_quantity))

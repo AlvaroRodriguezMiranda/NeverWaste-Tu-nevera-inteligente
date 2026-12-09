@@ -1,5 +1,9 @@
 # Decisiones técnicas
 
+## D07 — Escáner delegado y catálogo externo
+
+NeverWaste usa Google Code Scanner para que Google Play Services gestione la cámara. Usa una consulta HTTPS a la API pública de Open Food Facts para sugerir datos del producto y Coil para cargar y cachear las fotos. El catálogo es opcional para el alta. El código y la URL se guardan como campos opcionales bajo el UID y el ID del lote. La atribución y las condiciones de reutilización se documentan en el [README](../README.md#escaneo-de-productos).
+
 Registro ligero. Añadir entradas solo cuando cambien estructura, dependencias o comportamiento; indicar contexto, decisión, motivo y consecuencias.
 
 ## D01 — Conservar la base existente (2026-11-10, adoptada)

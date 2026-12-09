@@ -3,6 +3,8 @@ package com.example.fridgemanager.data
 import androidx.annotation.MainThread
 import com.example.fridgemanager.food.Food
 import com.example.fridgemanager.food.FoodOutcome
+import com.example.fridgemanager.food.isValidProductBarcode
+import com.example.fridgemanager.food.productImageUrl
 import com.example.fridgemanager.food.toUtcDate
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.Tasks
@@ -39,13 +41,15 @@ internal object FirebaseFoodStore {
         }
     }
 
-    private fun newFoodFields(food: Food) = mapOf(
-        "name" to food.name.trim(),
-        "category" to food.category.trim(),
-        "quantity" to food.quantity.trim(),
-        "expirationDate" to food.expirationDate.toUtcDate(),
-        "createdAt" to FieldValue.serverTimestamp()
-    )
+    private fun newFoodFields(food: Food): Map<String, Any> = buildMap {
+        put("name", food.name.trim())
+        put("category", food.category.trim())
+        put("quantity", food.quantity.trim())
+        put("expirationDate", food.expirationDate.toUtcDate())
+        put("createdAt", FieldValue.serverTimestamp())
+        food.barcode?.takeIf(::isValidProductBarcode)?.let { put("barcode", it) }
+        productImageUrl(food.imageUrl)?.let { put("imageUrl", it) }
+    }
 
     @MainThread
     fun updateQuantity(foodId: String, quantity: String): Task<Unit> = signedInUid().onSuccessTask { uid ->
@@ -94,6 +98,8 @@ internal object FirebaseFoodStore {
                     quantity = checkNotNull(document.getString("quantity")),
                     expirationDate = expiration,
                     outcome = document.getString("outcome")?.let(FoodOutcome::valueOf),
+                    barcode = (document.get("barcode") as? String)?.takeIf(::isValidProductBarcode),
+                    imageUrl = productImageUrl(document.get("imageUrl") as? String),
                     createdAt = checkNotNull(
                         document.getDate("createdAt", ServerTimestampBehavior.ESTIMATE)
                     )

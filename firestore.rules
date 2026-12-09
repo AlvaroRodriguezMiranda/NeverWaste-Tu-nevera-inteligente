@@ -7,14 +7,24 @@ service cloud.firestore {
         return request.auth != null && request.auth.uid == userId;
       }
 
-      function isNewFood() {
-        let food = request.resource.data;
-        return food.keys().hasOnly(['name', 'category', 'quantity', 'expirationDate', 'createdAt'])
+      // Los documentos anteriores pueden carecer de barcode e imageUrl.
+      // Si se incluyen al crear, ambos campos quedan protegidos de cambios posteriores.
+      function isValidFood(food) {
+        return food.keys().hasOnly([
+            'name', 'category', 'quantity', 'expirationDate', 'createdAt', 'outcome', 'barcode', 'imageUrl'
+          ])
           && food.name is string && food.name.size() > 0
           && food.category is string && food.category.size() > 0
           && food.quantity is string && food.quantity.size() > 0
           && food.expirationDate is timestamp
-          && food.createdAt == request.time;
+          && food.createdAt is timestamp
+          && (!('barcode' in food) || (
+            food.barcode is string && food.barcode.matches('([0-9]{8}|[0-9]{12}|[0-9]{13})')
+          ))
+          && (!('imageUrl' in food) || (
+            food.imageUrl is string && food.imageUrl.size() <= 2048
+            && food.imageUrl.matches('https://(images|static)\\.openfoodfacts\\.org/images/products/[0-9/]+/[A-Za-z0-9_.-]+\\.(jpg|jpeg|png|webp)')
+          ));
       }
 
       function changesQuantity() {
@@ -31,8 +41,12 @@ service cloud.firestore {
       }
 
       allow read: if isOwner();
-      allow create: if isOwner() && isNewFood();
+      allow create: if isOwner()
+        && isValidFood(request.resource.data)
+        && !('outcome' in request.resource.data)
+        && request.resource.data.createdAt == request.time;
       allow update: if isOwner()
+        && isValidFood(request.resource.data)
         && !('outcome' in resource.data)
         && (changesQuantity() || recordsOutcome());
     }

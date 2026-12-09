@@ -33,6 +33,7 @@ import com.example.fridgemanager.ui.fridge.AddFoodDialog
 import com.example.fridgemanager.ui.fridge.ChangeQuantityDialog
 import com.example.fridgemanager.ui.fridge.FridgeScreen
 import com.example.fridgemanager.ui.fridge.FridgeViewModel
+import com.example.fridgemanager.ui.fridge.scanProductBarcode
 import com.example.fridgemanager.ui.shopping.ShoppingScreen
 import com.example.fridgemanager.ui.shopping.ShoppingViewModel
 import com.example.fridgemanager.ui.theme.FridgeManagerTheme
@@ -108,6 +109,8 @@ class MainActivity : ComponentActivity() {
                                 today,
                                 statusMessage = fridge.statusMessage,
                                 onAdd = fridge::openForm,
+                                onScan = ::openBarcodeScanner,
+                                barcodeScan = fridge.barcodeScan,
                                 onChangeQuantity = fridge::openQuantityEditor,
                                 discardedCount = fridge.discardedCount,
                                 onEnableReminders = { openNotificationPermission() }.takeUnless { notificationsEnabled },
@@ -128,7 +131,11 @@ class MainActivity : ComponentActivity() {
                                 }
                             )
                             if (fridge.formOpen) {
-                                AddFoodDialog(fridge.isSaving, fridge.saveError, fridge::closeForm, fridge::save, fridge.purchase)
+                                AddFoodDialog(
+                                    fridge.isSaving, fridge.saveError, fridge::closeForm, fridge::save, fridge.purchase,
+                                    onScan = ::openBarcodeScanner,
+                                    barcodeScan = fridge.barcodeScan
+                                )
                             }
                             fridge.editingFood?.let { food ->
                                 ChangeQuantityDialog(
@@ -144,6 +151,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun openBarcodeScanner() {
+        fridge.scanBarcode { onResult -> scanProductBarcode(this, onResult) }
     }
 
     private fun updateSystemBars(darkTheme: Boolean) {
