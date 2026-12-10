@@ -2,8 +2,6 @@ package com.example.fridgemanager.ui.fridge
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.example.fridgemanager.data.CatalogProduct
-import com.example.fridgemanager.data.ProductLookup
 import com.example.fridgemanager.food.Food
 import com.example.fridgemanager.food.FoodOutcome
 import com.example.fridgemanager.food.ShoppingItem
@@ -53,64 +51,6 @@ class FridgeViewModelTest {
             assertEquals(1, reads)
             assertFalse(fridge.isSaving)
             assertFalse(fridge.formOpen)
-        }
-    }
-
-    @Test
-    fun scannedCodePrefillsFormAndOnlyConfirmationSavesIt() {
-        val code = "01234565"
-        val product = CatalogProduct(code, "Manzana")
-        var saved: Food? = null
-        val fridge = FridgeViewModel(
-            loadFoods = { Tasks.forResult(emptyList()) },
-            saveFood = {
-                saved = it
-                Tasks.forResult("scanned-id")
-            },
-            findProduct = {
-                assertEquals(code, it)
-                ProductLookup.Found(product)
-            }
-        )
-
-        onMain { fridge.load() }
-        onMain {
-            fridge.scanBarcode { complete ->
-                fridge.scanBarcode { error("El escáner ya está abierto") }
-                complete(code, null)
-            }
-        }
-        onMain {
-            assertTrue(fridge.formOpen)
-            assertFalse(fridge.barcodeScan.busy)
-            assertEquals(product, fridge.barcodeScan.prefill?.product)
-            assertEquals(null, saved)
-            fridge.save(draft.copy(barcode = code))
-        }
-        onMain {
-            assertEquals(code, saved?.barcode)
-            assertEquals(code, fridge.foods.single().barcode)
-            assertFalse(fridge.formOpen)
-        }
-    }
-
-    @Test
-    fun ignoresAnOldScanWhenTheFormWasClosed() {
-        val fridge = FridgeViewModel(
-            loadFoods = { Tasks.forResult(emptyList()) },
-            findProduct = { error("Un escaneo cerrado no debe consultar el catálogo") }
-        )
-        lateinit var complete: (String?, Int?) -> Unit
-
-        onMain { fridge.load() }
-        onMain {
-            fridge.openForm()
-            fridge.scanBarcode { complete = it }
-            fridge.closeForm()
-            complete("01234565", null)
-            assertFalse(fridge.formOpen)
-            assertFalse(fridge.barcodeScan.busy)
-            assertEquals(null, fridge.barcodeScan.prefill)
         }
     }
 

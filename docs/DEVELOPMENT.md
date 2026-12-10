@@ -47,13 +47,6 @@ Para verificar la edición, publica las reglas actualizadas, abre «Cambiar cant
 
 Para comprobar la compra, publica el bloque de reglas de `shopping` de [firestore.rules](../firestore.rules). En una cuenta de prueba, apunta un producto en «Compra» y reabre la app para confirmar que sigue allí. Pulsa «Pasar a la nevera», completa categoría, cantidad y caducidad y comprueba que el pendiente desaparece y aparece la ficha. Retira esa ficha con cantidad cero, activa «Añadir a la lista de la compra» y confirma el motivo. Comprueba que vuelve a «Compra».
 
-## Comprobar el escaneo
-
-- En el teléfono, usa un dispositivo con Google Play Services actualizado. En el emulador, elige una imagen con Google Play y configura una cámara utilizable. Si la cámara virtual no puede enfocar un código real, ejecuta las pruebas instrumentadas del flujo simulado.
-- Publica las reglas actualizadas en un **proyecto Firebase de prueba**. Con una cuenta de prueba, escanea un EAN conocido desde la nevera y desde el formulario. Comprueba nombre y foto cuando existan, conservación de cantidad y caducidad al volver a escanear y que los datos solo se guardan al confirmar.
-- Registra el mismo código con dos fechas. Reabre la app y verifica que hay dos fichas, cada una con su ID. Prueba también un alta manual, un producto sin foto y el traslado de una compra.
-- Cancela desde la cámara, prueba un código ausente y repite con la red desactivada tras descargar el módulo. El formulario manual sigue disponible. Comprueba ambas apariencias y el enlace de atribución.
-
 ## Pruebas y evidencias
 
 Para comprobar los avisos, entra con una cuenta de prueba, pulsa «Activar avisos de caducidad» si aparece y concede el permiso. Añade tres alimentos con fechas de hoy, mañana y dentro de tres días. Revisa el panel de notificaciones. Añade un cuarto con fecha de dentro de dos días y vuelve a abrir la app. El cuarto debe quedar sin aviso y los tres primeros no deben repetirse en el mismo día.

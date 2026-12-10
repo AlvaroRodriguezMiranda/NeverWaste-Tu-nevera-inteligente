@@ -17,7 +17,6 @@ Es un proyecto académico: buscamos un producto funcional, atractivo y fácil de
 | «Mi nevera» con alta por categoría, cambio de cantidad, retiro al llegar a cero y filtro «Caducan pronto» | Historial de retiradas con fechas |
 | Barra inferior con «Mi nevera» como inicio, «Estadísticas», «Compra» y «Ajustes» | Tendencias de desperdicio por fecha |
 | Avisos de caducidad a 3 días, 1 día y el mismo día | |
-| Escaneo de códigos desde Mi nevera y el formulario, datos y foto de Open Food Facts | |
 | Tema Material 3 verde con selector en «Ajustes → Apariencia». Permite elegir claro, oscuro o el del sistema y guarda la elección en el dispositivo. | Editar nombre, categoría y fecha de caducidad |
 | Registro con correo y contraseña, acceso con Google, recuperación y cierre de sesión | |
 | Lista de compra por cuenta, con reposición al retirar y traslado a la nevera | |
@@ -28,14 +27,6 @@ Los alimentos de ejemplo se usan solo en las vistas previas. El botón «+» abr
 Estadísticas presenta la caducidad en una gráfica de anillo y las categorías en barras. Ambas cuentan las fichas del inventario actual. «Desperdicio registrado» muestra el total de fichas marcadas como desechadas.
 
 Para usar la nube, registra la app en Firebase Console, habilita **Correo electrónico/contraseña** y **Google**, configura Firestore y coloca el JSON actualizado en `app/google-services.json`. Las neveras anónimas existentes pueden vincularse a una cuenta nueva desde el formulario de registro. Consulta los [pasos de configuración](docs/DEVELOPMENT.md#configurar-firebase).
-
-## Escaneo de productos
-
-Desde **Mi nevera** o **Añadir alimento**, pulsa el icono de código de barras. Google Code Scanner necesita Google Play Services y puede descargar su módulo la primera vez. Lee códigos comerciales EAN-13, EAN-8, UPC-A y UPC-E. NeverWaste consulta Open Food Facts por HTTPS y sugiere el nombre y la categoría cuando encuentra una coincidencia clara. La foto frontal aparece si está disponible.
-
-Revisa los datos, introduce la cantidad y la caducidad y confirma con **Guardar**. Si falta el producto, falla la consulta o el dispositivo no admite el escáner, puedes rellenar el formulario a mano. Para guardar códigos e imágenes en tu proyecto Firebase debes publicar primero las [reglas actualizadas](firestore.rules). Firestore guarda el código y la URL de la fotografía como campos opcionales.
-
-**Datos e imágenes.** El formulario y las fichas enlazan con Open Food Facts. La base está bajo ODbL, sus contenidos bajo DbCL y las imágenes bajo CC BY-SA. La atribución y las obligaciones de compartir bajo licencia compatible son aplicables según cómo se reutilicen y redistribuyan los datos o las imágenes. [Licencias de Open Food Facts](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/) · [Condiciones de reutilización](https://world.openfoodfacts.org/terms-of-use)
 
 ## Tecnologías y configuración declaradas
 

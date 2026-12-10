@@ -18,17 +18,6 @@ Al abrir la aplicación, `MainActivity` lee la preferencia del dispositivo desde
 
 `expirationStatus` recibe la fecha de caducidad y el día de referencia. `dayKey` convierte cada fecha en un entero AAAAMMDD para ordenar por año, mes y día. La hora queda fuera de la comparación. `dayKeyAfter` calcula los límites de 3 y 10 días con `Calendar.add`, que maneja los saltos de mes y año. `foodsByExpiration` devuelve una lista ordenada y aplica el filtro cuando está activo.
 
-## Escanear un producto y guardarlo
-
-1. El botón de **Mi nevera** y el del formulario pasan por `MainActivity.openBarcodeScanner`. El adaptador de Google Code Scanner abre la cámara de Google Play Services y devuelve el resultado. NeverWaste valida el dígito de control, amplía UPC-E a GTIN-12 y añade el cero inicial de UPC-A para consultar como EAN-13. El código se conserva como texto.
-2. `FridgeViewModel` pide el producto a `OpenFoodFactsRepository`. Un GET asíncrono obtiene JSON. El parser lee nombre español o general, etiquetas de categorías y URL frontal. Un producto ausente puede registrarse a mano con el código. Si falla la red o se cancela la cámara, se puede seguir con el borrador existente.
-3. `AddFoodDialog` reutiliza su lógica de validación. Solo sugiere una categoría cuando la correspondencia es única y conserva la cantidad y la fecha introducidas. Coil muestra la fotografía y reutiliza su caché. El usuario puede editar los campos sugeridos y confirma el alta con **Guardar**.
-4. `FirebaseFoodStore` incluye el código y la URL cuando están disponibles. Firestore crea un ID independiente para cada lote. El campo `imageUrl` contiene una dirección HTTPS. Coil descarga y guarda sus copias de caché en el dispositivo.
-
-**¿Cómo se comprueba sin cámara ni Internet?** La consulta y el parser están separados del escáner. Las pruebas proporcionan códigos, respuestas JSON y resultados de Firebase simulados.
-
-**¿Por qué puede quedar vacía la categoría?** Open Food Facts admite categorías más detalladas y un producto puede pertenecer a varias. Solo se elige una categoría si las etiquetas reconocidas coinciden.
-
 ## Interfaz declarativa
 
 - `FridgeScreen` aloja el contenido en un `Scaffold`. Aplica su padding para respetar las barras del sistema y usa `LazyColumn` para componer las filas según se necesiten al desplazarse.
