@@ -11,17 +11,29 @@ NeverWaste usa un módulo Android `app` con Kotlin, Jetpack Compose y Material 3
 
 Los ViewModel usan tipos del SDK como `Task` y, en Compra, `ListenerRegistration`. Las pantallas Compose reciben modelos Kotlin, estados y acciones. `GoogleSignIn.kt` vive en `ui/auth/` porque Credential Manager abre el selector de cuentas de Android. `MainActivity` y `ExpirationReminderJob` inicializan Firebase en sus puntos de entrada.
 
-## Recorrido al abrir «Mi nevera»
+## Entrada, navegación y datos
 
-```text
-MainActivity.onCreate()
-  → FirebaseApp
-  → AuthViewModel → AuthScreen o navegación con «Mi nevera», «Estadísticas», «Compra» y «Ajustes»
-  → FridgeViewModel.load()
-  → FirebaseFoodStore.loadFoods()
-  → Cloud Firestore: users/{userId}/foods
-  → List<Food> → InventoryNavigation → FridgeScreen o StatisticsScreen
+```mermaid
+flowchart TD
+    A["MainActivity · Firebase y tema global"] --> S{"Sesión de usuario"}
+    S -->|Sin sesión| AUTH["Acceso · AuthViewModel"]
+    S -->|Con sesión| NAV["InventoryNavigation"]
+    NAV --> F["Mi nevera"]
+    NAV --> E["Estadísticas"]
+    NAV --> C["Compra"]
+    NAV --> J["Ajustes"]
+    AUTH --> FA["Firebase Authentication"]
+    F --> FV["FridgeViewModel"]
+    E --> FV
+    C --> CV["ShoppingViewModel"]
+    FV --> FS["FirebaseFoodStore"]
+    CV --> CS["FirebaseShoppingStore"]
+    FS --> DB["Cloud Firestore · colecciones por UID"]
+    CS --> DB
+    J --> P["MainActivity · SharedPreferences"]
 ```
+
+La sesión determina qué interfaz se muestra. La navegación conserva el estado de cada pestaña y «Atrás» vuelve a Mi nevera desde cualquiera de las otras tres. Si Firebase no está configurado, la Activity muestra un aviso.
 
 | Componente | Responsabilidad |
 | --- | --- |

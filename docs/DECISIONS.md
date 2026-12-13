@@ -46,3 +46,7 @@ Registro ligero. Añadir entradas solo cuando cambien estructura, dependencias o
 **Motivo.** Cada usuario puede volver a su inventario al cambiar de móvil. El UID sigue siendo el propietario de los datos en Firestore.
 
 **Consecuencia.** Se deja de crear sesiones anónimas para instalaciones nuevas. Las instalaciones anteriores pueden conservar el UID al vincular su sesión a credenciales nuevas. El cambio entre cuentas requiere vaciar el estado de interfaz de la sesión anterior.
+
+## D07 — Apariencia como preferencia del dispositivo
+
+La pestaña Ajustes permite elegir claro, oscuro o sistema. `MainActivity` aplica la preferencia al tema raíz y la guarda en `SharedPreferences`. Así el cambio alcanza a toda la interfaz y se conserva al volver a abrir la app. Cada instalación conserva su propia elección.

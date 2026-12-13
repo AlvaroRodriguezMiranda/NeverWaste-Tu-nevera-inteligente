@@ -2,7 +2,7 @@
 
 ## De la Activity a la pantalla
 
-Android llama a `MainActivity.onCreate` al abrir la aplicación. La Activity inicializa Firebase y monta Compose. El estado de `AuthViewModel` indica si corresponde mostrar `AuthScreen` o «Mi nevera». Al cambiar el UID, `FridgeViewModel.selectAccount` vacía la lista y registra un nuevo número de sesión. Las respuestas asíncronas anteriores se descartan.
+Android llama a `MainActivity.onCreate` al abrir la aplicación. La Activity inicializa Firebase y monta Compose. El estado de `AuthViewModel` decide entre `AuthScreen` y `InventoryNavigation`. Tras iniciar sesión, la barra inferior abre Mi nevera y permite alternar con Estadísticas, Compra y Ajustes. Al cambiar el UID, `FridgeViewModel.selectAccount` vacía la lista y registra un nuevo número de sesión. Las respuestas asíncronas anteriores se descartan.
 
 ## Apariencia
 

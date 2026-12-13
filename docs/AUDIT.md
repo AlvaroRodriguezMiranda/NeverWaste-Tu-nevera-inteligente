@@ -1,5 +1,7 @@
 # Auditoría de preparación — 2026-11-10
 
+Este documento conserva el diagnóstico de la etapa inicial. Sus resultados y pendientes corresponden a esa fecha. La evidencia de la entrega del 13 de diciembre de 2026 está en [Desarrollo y comprobaciones](DEVELOPMENT.md#pruebas-y-evidencias) y las limitaciones vigentes en [Alcance](PROJECT_SCOPE.md#limitaciones).
+
 ## Método y estado inicial
 
 Se revisaron los archivos versionados, estructura local, scripts Gradle, catálogo, Wrapper, configuración JVM/IDE, todo el código Kotlin, Manifest, XML de recursos, reglas R8 y tests. Se inventariaron los iconos de plantilla; no se realizó una revisión visual de la aplicación. No había README, AGENTS, docs ni plantillas de colaboración. Git estaba limpio y el historial local mostraba un commit inicial. El remoto origin apunta a `AlvaroRodriguezMiranda/NeverWaste-Tu-nevera-inteligente`; no se consultó ni modificó su estado remoto.
